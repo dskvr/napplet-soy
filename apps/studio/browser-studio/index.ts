@@ -1,8 +1,10 @@
 export {
   BrowserStudioView,
   type BrowserStudioAccount,
+  type BrowserStudioPreviewProps,
   type BrowserStudioViewProps,
 } from './BrowserStudioView';
+export { resolveBrowserStudioSigner } from './account';
 export {
   BrowserStudioWorkspace,
   createWorkerGitPort,

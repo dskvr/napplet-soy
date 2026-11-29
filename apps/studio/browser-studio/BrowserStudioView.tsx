@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { EventTemplate } from 'nostr-tools';
 import shim from '@napplet/shim/prelude.global?raw';
 import { diagnose, formatDiagnostic } from '../../../packages/diagnostics/src';
-import type { SignedEvent } from '../../../packages/protocol/src';
 import { PLAYER_ALLOW, PLAYER_SANDBOX } from '../../../packages/runtime/src';
 import { shellTheme } from '../../../packages/runtime/src/appearance';
 import { declaredConfig } from '../../../packages/runtime/src/config-schema';
@@ -13,6 +11,7 @@ import {
 } from '../../../packages/runtime/src/host';
 import { nappletPrelude } from '../../../packages/runtime/src/prelude';
 import type { GitDiff, GitSnapshot, GitView } from '../browser-git-contract';
+import { resolveBrowserStudioSigner, type BrowserStudioAccount } from './account';
 import type { AgentLoopEvent } from './agent-loop';
 import type { BrowserCompiledArtifact } from './compiler';
 import {
@@ -30,10 +29,22 @@ import {
 } from './workspace';
 import './browser-studio.css';
 
-export type BrowserStudioAccount = {
-  pubkey: string | null;
-  connect: () => Promise<void>;
-  sign: (pubkey: string, template: EventTemplate) => Promise<SignedEvent>;
+export type { BrowserStudioAccount } from './account';
+
+export type BrowserStudioPreviewProps = {
+  srcdoc: string;
+  artifact: BrowserCompiledArtifact | null;
+  title: string;
+  workspaceId: string;
+  declaration: ReturnType<typeof declaredConfig>;
+  previewKey: number;
+  compileError: string;
+  revocation: string;
+  relays: string[];
+  blossomServers: string[];
+  local?: boolean;
+  onReload: () => void;
+  onRevoked: (message: string) => void;
 };
 
 export type BrowserStudioViewProps = {
@@ -41,7 +52,9 @@ export type BrowserStudioViewProps = {
   account?: BrowserStudioAccount;
   defaults?: {
     relay?: string;
+    relays?: string[];
     blossom?: string;
+    blossomServers?: string[];
     grasp?: string;
     site?: string;
     local?: boolean;
@@ -53,6 +66,8 @@ export type BrowserStudioViewProps = {
     blossomHash?: string;
     blossomServers?: string[];
   };
+  /** Optional shell-native NIP-5D player preview component (e.g. napplet.soy player chrome). */
+  Preview?: React.ComponentType<BrowserStudioPreviewProps>;
   /** Optional injected Git port (for isolated browser/component tests). */
   gitPort?: BrowserGitPort;
 };
@@ -131,6 +146,7 @@ export function BrowserStudioView({
   account,
   defaults,
   initialRemix,
+  Preview,
   gitPort,
 }: BrowserStudioViewProps) {
   const uid = useId();
@@ -138,6 +154,32 @@ export function BrowserStudioView({
   const [llmConfig, setLlmConfig] = useState<BrowserLlmConfig>(() => keyStore.get());
   const [showApiKey, setShowApiKey] = useState(false);
   const [settingsError, setSettingsError] = useState('');
+
+  const defaultRelays = useMemo(
+    () =>
+      [
+        ...new Set(
+          [defaults?.relay, ...(defaults?.relays ?? [])].filter((v): v is string =>
+            Boolean(v?.trim()),
+          ),
+        ),
+      ].slice(0, 8),
+    [defaults?.relay, defaults?.relays],
+  );
+  const defaultBlossomServers = useMemo(
+    () =>
+      [
+        ...new Set(
+          [defaults?.blossom, ...(defaults?.blossomServers ?? [])].filter((v): v is string =>
+            Boolean(v?.trim()),
+          ),
+        ),
+      ].slice(0, 8),
+    [defaults?.blossom, defaults?.blossomServers],
+  );
+  const primaryDefaultRelay = defaultRelays[0] ?? 'wss://relay.napplet.soy';
+  const primaryDefaultBlossom = defaultBlossomServers[0] ?? 'https://blossom.napplet.soy';
+  const defaultGrasp = defaults?.grasp ?? 'https://git.napplet.soy';
 
   const workspaceRef = useRef<BrowserStudioWorkspace | null>(null);
   const hostRef = useRef<ReturnType<typeof attachNappletHost> | undefined>(undefined);
@@ -159,6 +201,7 @@ export function BrowserStudioView({
   const [compileError, setCompileError] = useState('');
   const [previewRevocation, setPreviewRevocation] = useState('');
   const [hostPrompt, setHostPrompt] = useState<HostPrompt | null>(null);
+  const [declaration, setDeclaration] = useState<ReturnType<typeof declaredConfig>>({});
   const declarationRef = useRef<ReturnType<typeof declaredConfig>>({});
 
   // Agent state
@@ -181,8 +224,9 @@ export function BrowserStudioView({
   const [remixGitUrl, setRemixGitUrl] = useState(initialRemix?.gitUrl ?? '');
   const [remixCommit, setRemixCommit] = useState(initialRemix?.commit ?? '');
   const [blossomHash, setBlossomHash] = useState(initialRemix?.blossomHash ?? '');
+  const importBlossomEditedRef = useRef(Boolean(initialRemix?.blossomServers?.[0]));
   const [blossomImportServer, setBlossomImportServer] = useState(
-    initialRemix?.blossomServers?.[0] ?? defaults?.blossom ?? 'https://blossom.napplet.soy',
+    initialRemix?.blossomServers?.[0] ?? primaryDefaultBlossom,
   );
 
   // Publish form state
@@ -190,11 +234,37 @@ export function BrowserStudioView({
   const [pubIdentifier, setPubIdentifier] = useState('my-napplet');
   const [pubDescription, setPubDescription] = useState('Created in Zero-Server Browser Studio.');
   const [pubTopics, setPubTopics] = useState('');
-  const [pubRelay, setPubRelay] = useState(defaults?.relay ?? 'wss://relay.napplet.soy');
-  const [pubBlossom, setPubBlossom] = useState(defaults?.blossom ?? 'https://blossom.napplet.soy');
-  const [pubGrasp, setPubGrasp] = useState(defaults?.grasp ?? 'https://git.napplet.soy');
+  const relayEditedRef = useRef(false);
+  const blossomEditedRef = useRef(false);
+  const graspEditedRef = useRef(false);
+  const [pubRelay, setPubRelay] = useState(primaryDefaultRelay);
+  const [pubBlossom, setPubBlossom] = useState(primaryDefaultBlossom);
+  const [pubGrasp, setPubGrasp] = useState(defaultGrasp);
   const [pubIncludeSource, setPubIncludeSource] = useState(true);
   const [pubResultUrl, setPubResultUrl] = useState('');
+
+  useEffect(() => {
+    if (!relayEditedRef.current) setPubRelay(primaryDefaultRelay);
+  }, [primaryDefaultRelay]);
+
+  useEffect(() => {
+    if (!blossomEditedRef.current) setPubBlossom(primaryDefaultBlossom);
+    if (!importBlossomEditedRef.current) setBlossomImportServer(primaryDefaultBlossom);
+  }, [primaryDefaultBlossom]);
+
+  useEffect(() => {
+    if (!graspEditedRef.current) setPubGrasp(defaultGrasp);
+  }, [defaultGrasp]);
+
+  const effectiveRelays = useMemo(
+    () => [...new Set([pubRelay.trim(), ...defaultRelays].filter(Boolean))].slice(0, 8),
+    [pubRelay, defaultRelays],
+  );
+  const effectiveBlossomServers = useMemo(
+    () =>
+      [...new Set([pubBlossom.trim(), ...defaultBlossomServers].filter(Boolean))].slice(0, 8),
+    [pubBlossom, defaultBlossomServers],
+  );
 
   // Propose form state
   const [propRepo, setPropRepo] = useState(initialRemix?.repositoryAddress ?? '');
@@ -235,6 +305,8 @@ export function BrowserStudioView({
     }
   }, []);
 
+  const enableMouseCapture = Boolean(Preview);
+
   const runCompile = useCallback(
     async (ws: BrowserStudioWorkspace) => {
       setCompileError('');
@@ -242,9 +314,10 @@ export function BrowserStudioView({
       const compiled = await ws.compile(undefined, (verifiedHtml) => {
         const config = declaredConfig(verifiedHtml);
         declarationRef.current = config;
-        return nappletPrelude(shim, config, undefined, false);
+        return nappletPrelude(shim, config, undefined, enableMouseCapture);
       });
       if (compiled.ok) {
+        setDeclaration(declarationRef.current);
         setArtifact(compiled.artifact);
         setSrcdoc(compiled.srcdoc);
         setPreviewKey((k) => k + 1);
@@ -253,7 +326,7 @@ export function BrowserStudioView({
       }
       return compiled;
     },
-    [],
+    [enableMouseCapture],
   );
 
   // Initialize workspace in IndexedDB (seed starter automatically if empty).
@@ -306,24 +379,63 @@ export function BrowserStudioView({
     };
   }, [workspaceId, gitPort, openFile, refreshMetadata, runCompile]);
 
-  // Attach NIP-5D host whenever preview iframe mounts for a compiled artifact.
+  const accountRef = useRef(account);
+  accountRef.current = account;
+
+  const previewConfigRef = useRef({
+    blossomServers: effectiveBlossomServers,
+    relays: effectiveRelays,
+    title: pubTitle,
+    local: defaults?.local,
+  });
+  previewConfigRef.current = {
+    blossomServers: effectiveBlossomServers,
+    relays: effectiveRelays,
+    title: pubTitle,
+    local: defaults?.local,
+  };
+
+  useEffect(() => {
+    hostRef.current?.updateIdentity(account?.pubkey ?? null);
+  }, [account?.pubkey]);
+
+  const handleReloadPreview = useCallback(() => {
+    if (srcdoc) {
+      setPreviewKey((k) => k + 1);
+      return;
+    }
+    const ws = workspaceRef.current;
+    if (ws) void runCompile(ws);
+  }, [srcdoc, runCompile]);
+
+  const handlePreviewRevoked = useCallback((message: string) => {
+    setSrcdoc('');
+    setPreviewRevocation(message);
+  }, []);
+
+  // Attach NIP-5D host whenever standalone fallback preview iframe mounts for a compiled artifact.
+  // Keep callback identity stable across form typing so the live MessagePort is never torn down.
   const bindPreviewFrame = useCallback(
     (node: HTMLIFrameElement | null) => {
       hostRef.current?.close();
       hostRef.current = undefined;
       if (!node || !artifact) return;
+      const cfg = previewConfigRef.current;
       hostRef.current = attachNappletHost({
         frame: node,
         theme: shellTheme,
         identity: `browser-studio:${workspaceId}`,
         manifestId: artifact.artifactHash,
-        servers: [pubBlossom],
-        localServers: defaults?.local ? [pubBlossom] : [],
-        relays: [pubRelay],
-        actionRelays: [pubRelay],
-        uploadServers: [pubBlossom],
-        title: pubTitle || 'Browser Studio preview',
-        pubkey: null,
+        servers: cfg.blossomServers,
+        localServers: cfg.local ? cfg.blossomServers : [],
+        relays: cfg.relays,
+        actionRelays: cfg.relays,
+        uploadServers: cfg.blossomServers,
+        title: cfg.title || 'Browser Studio preview',
+        pubkey: accountRef.current?.pubkey ?? null,
+        sign: accountRef.current
+          ? (key, event) => accountRef.current!.sign(key, event)
+          : undefined,
         prompt: setHostPrompt,
         files: () => {},
         declaration: declarationRef.current,
@@ -334,7 +446,7 @@ export function BrowserStudioView({
         },
       });
     },
-    [artifact, workspaceId, pubBlossom, pubRelay, pubTitle, defaults?.local],
+    [artifact, workspaceId],
   );
 
   const withBusy = useCallback(async (label: string, fn: (ws: BrowserStudioWorkspace) => Promise<void>) => {
@@ -482,22 +594,10 @@ export function BrowserStudioView({
     nextButton?.focus();
   };
 
-  const requireSigner = async () => {
-    if (!account) {
-      throw new Error('Connect a Nostr account in the shell before signing.');
-    }
-    if (!account.pubkey) {
-      await account.connect();
-    }
-    if (!account.pubkey) {
-      throw new Error('Connect your Nostr account to continue.');
-    }
-    const pubkey = account.pubkey;
-    return {
-      pubkey,
-      signEvent: (template: EventTemplate) => account.sign(pubkey, template),
-    };
-  };
+  const requireSigner = () =>
+    resolveBrowserStudioSigner(accountRef.current, {
+      beforeConnect: () => setDialog(null),
+    });
 
   const dirtyEditor = editorText !== editorOriginal;
 
@@ -884,60 +984,80 @@ export function BrowserStudioView({
             <button
               type="button"
               disabled={!artifact}
-              onClick={() => setPreviewKey((k) => k + 1)}
+              onClick={handleReloadPreview}
             >
               Reload preview
             </button>
           </div>
           <div className="browser-studio-preview-stage">
-            {srcdoc ? (
-              <iframe
-                key={previewKey}
-                ref={bindPreviewFrame}
-                className="browser-studio-frame"
-                title="Browser Studio live napplet preview"
-                sandbox={PLAYER_SANDBOX}
-                allow={PLAYER_ALLOW}
-                referrerPolicy="no-referrer"
-                srcDoc={srcdoc}
+            {Preview ? (
+              <Preview
+                srcdoc={srcdoc}
+                artifact={artifact}
+                title={pubTitle || 'Browser Studio preview'}
+                workspaceId={workspaceId}
+                declaration={declaration}
+                previewKey={previewKey}
+                compileError={compileError}
+                revocation={previewRevocation}
+                relays={effectiveRelays}
+                blossomServers={effectiveBlossomServers}
+                local={defaults?.local}
+                onReload={handleReloadPreview}
+                onRevoked={handlePreviewRevoked}
               />
             ) : (
-              <div className="browser-studio-panel-body">
-                <p className="browser-studio-hint">
-                  {previewRevocation || 'Compile the project to launch the sandboxed NIP-5D preview.'}
-                </p>
-              </div>
-            )}
-            {hostPrompt && (
-              <div className="browser-studio-panel-body" role="status">
-                <p className="browser-studio-status">Preview request: {hostPrompt.value}</p>
-                <div className="browser-studio-row">
-                  <button
-                    type="button"
-                    className="bs-primary"
-                    onClick={() => {
-                      hostPrompt.answer(true);
-                      setHostPrompt(null);
-                    }}
-                  >
-                    Allow
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      hostPrompt.answer(false);
-                      setHostPrompt(null);
-                    }}
-                  >
-                    Decline
-                  </button>
-                </div>
-              </div>
-            )}
-            {compileError && (
-              <p className="browser-studio-alert" role="alert">
-                {compileError}
-              </p>
+              <>
+                {srcdoc ? (
+                  <iframe
+                    key={previewKey}
+                    ref={bindPreviewFrame}
+                    className="browser-studio-frame"
+                    title="Browser Studio live napplet preview"
+                    sandbox={PLAYER_SANDBOX}
+                    allow={PLAYER_ALLOW}
+                    referrerPolicy="no-referrer"
+                    srcDoc={srcdoc}
+                  />
+                ) : (
+                  <div className="browser-studio-panel-body">
+                    <p className="browser-studio-hint">
+                      {previewRevocation || 'Compile the project to launch the sandboxed NIP-5D preview.'}
+                    </p>
+                  </div>
+                )}
+                {hostPrompt && (
+                  <div className="browser-studio-panel-body" role="status">
+                    <p className="browser-studio-status">Preview request: {hostPrompt.value}</p>
+                    <div className="browser-studio-row">
+                      <button
+                        type="button"
+                        className="bs-primary"
+                        onClick={() => {
+                          hostPrompt.answer(true);
+                          setHostPrompt(null);
+                        }}
+                      >
+                        Allow
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          hostPrompt.answer(false);
+                          setHostPrompt(null);
+                        }}
+                      >
+                        Decline
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {compileError && (
+                  <p className="browser-studio-alert" role="alert">
+                    {compileError}
+                  </p>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -1195,7 +1315,10 @@ export function BrowserStudioView({
               autoCapitalize="none"
               spellCheck={false}
               value={blossomImportServer}
-              onChange={(e) => setBlossomImportServer(e.target.value)}
+              onChange={(e) => {
+                importBlossomEditedRef.current = true;
+                setBlossomImportServer(e.target.value);
+              }}
             />
           </div>
           <button type="submit" disabled={Boolean(busyLabel)}>
@@ -1248,11 +1371,30 @@ export function BrowserStudioView({
         {...({ closedby: 'any' } as Record<string, string>)}
       >
         <h1 id={`${uid}-publish-title`}>Publish Napplet Directly from Browser</h1>
+        <div className="browser-studio-row">
+          <p className="browser-studio-hint">
+            {account?.pubkey
+              ? `Signing with connected Nostr account ${account.pubkey.slice(0, 8)}…${account.pubkey.slice(-6)}.`
+              : 'Guest mode: editing, compiling, and previewing work without signing in. Connect your Nostr account when ready to publish.'}
+          </p>
+          {account && !account.pubkey && (
+            <button
+              type="button"
+              onClick={() => {
+                setDialog(null);
+                void account.connect();
+              }}
+            >
+              Connect Nostr account
+            </button>
+          )}
+        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void withBusy('Publishing napplet…', async (ws) => {
               const signer = await requireSigner();
+              const primaryRelay = pubRelay.trim();
               const published = await ws.publish({
                 metadata: {
                   title: pubTitle,
@@ -1264,10 +1406,11 @@ export function BrowserStudioView({
                     .filter(Boolean),
                 },
                 targets: {
-                  relay: pubRelay.trim(),
+                  relay: primaryRelay,
                   blossom: pubBlossom.trim(),
                   grasp: pubIncludeSource ? pubGrasp.trim() : undefined,
                   site: defaults?.site ?? 'https://napplet.soy',
+                  mirrors: effectiveRelays.filter((r) => r !== primaryRelay),
                 },
                 signer,
                 publishSource: pubIncludeSource,
@@ -1331,7 +1474,10 @@ export function BrowserStudioView({
               autoCapitalize="none"
               spellCheck={false}
               value={pubRelay}
-              onChange={(e) => setPubRelay(e.target.value)}
+              onChange={(e) => {
+                relayEditedRef.current = true;
+                setPubRelay(e.target.value);
+              }}
             />
           </div>
           <div className="browser-studio-field">
@@ -1344,7 +1490,10 @@ export function BrowserStudioView({
               autoCapitalize="none"
               spellCheck={false}
               value={pubBlossom}
-              onChange={(e) => setPubBlossom(e.target.value)}
+              onChange={(e) => {
+                blossomEditedRef.current = true;
+                setPubBlossom(e.target.value);
+              }}
             />
           </div>
           <div className="browser-studio-checkbox">
@@ -1367,7 +1516,10 @@ export function BrowserStudioView({
                 autoCapitalize="none"
                 spellCheck={false}
                 value={pubGrasp}
-                onChange={(e) => setPubGrasp(e.target.value)}
+                onChange={(e) => {
+                  graspEditedRef.current = true;
+                  setPubGrasp(e.target.value);
+                }}
               />
             </div>
           )}
@@ -1399,9 +1551,27 @@ export function BrowserStudioView({
       >
         <h1 id={`${uid}-propose-title`}>Submit Forkless NIP-34 Proposal</h1>
         <p className="browser-studio-hint">
-          Signs kind 1618/1619 and pushes your committed checkpoint directly to upstream
+          Signs kind 1618/1619 and pushes your committed checkpoint directly to upstream{' '}
           <code>refs/nostr/&lt;event-id&gt;</code> over CORS smart-HTTP.
         </p>
+        <div className="browser-studio-row">
+          <p className="browser-studio-hint">
+            {account?.pubkey
+              ? `Signing with connected Nostr account ${account.pubkey.slice(0, 8)}…${account.pubkey.slice(-6)}.`
+              : 'Guest mode: connect your Nostr account when ready to sign a NIP-34 proposal.'}
+          </p>
+          {account && !account.pubkey && (
+            <button
+              type="button"
+              onClick={() => {
+                setDialog(null);
+                void account.connect();
+              }}
+            >
+              Connect Nostr account
+            </button>
+          )}
+        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault();

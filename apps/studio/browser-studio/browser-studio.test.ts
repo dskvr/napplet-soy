@@ -849,3 +849,52 @@ test('BrowserStudioView renders accessible tabs, native modal dialogs, and BYOK 
   expect(html).not.toContain('role="dialog"');
   expect(html).toContain('never sent to napplet.soy servers');
 });
+
+test('resolveBrowserStudioSigner hands off shell EventTemplate -> NostrEvent signing into end-to-end browser publish', async () => {
+  const { resolveBrowserStudioSigner } = await import('./account');
+  const pk = new PrivateKeySigner();
+  const pubkey = await pk.getPublicKey();
+  const signedKinds: number[] = [];
+
+  const signer = await resolveBrowserStudioSigner({
+    pubkey,
+    currentPubkey: () => pubkey,
+    connect: async () => {},
+    sign: async (key, template) => {
+      expect(key).toBe(pubkey);
+      signedKinds.push(template.kind);
+      return verifiedEvent(await pk.signEvent(template));
+    },
+  });
+
+  const { engine } = await createDiskGit();
+  await engine.seed(createStarterProjectFiles({ title: 'Shell Signer App', identifier: 'shell-app' }));
+  const ws = new BrowserStudioWorkspace(engine, { directCompiler: true });
+  const blossom = startBlossomFixture();
+  const relay = createMemoryRelayClient();
+
+  const published = await ws.publish({
+    metadata: {
+      identifier: 'shell-app',
+      title: 'Shell Signer App',
+      description: 'Published through shell account signer handoff.',
+    },
+    targets: {
+      relay: 'wss://relay.primary.test',
+      mirrors: ['wss://relay.mirror.test'],
+      blossom: blossom.origin,
+      site: 'https://napplet.soy',
+    },
+    signer,
+    publishSource: false,
+    local: true,
+    client: relay.client,
+  });
+
+  expect(published.manifest.pubkey).toBe(pubkey);
+  expect(signedKinds).toEqual([24242, 35129]);
+  expect(relay.publishedOrder.map((entry) => entry.relays)).toEqual([
+    ['wss://relay.primary.test'],
+    ['wss://relay.mirror.test'],
+  ]);
+}, 25000);

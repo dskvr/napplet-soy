@@ -8,7 +8,7 @@ import {
   type GitSnapshot,
   type GitView,
 } from '../browser-git-contract';
-import { BrowserGit } from '../browser-git-engine';
+import type { BrowserGit } from '../browser-git-engine';
 import {
   runBrowserAgentLoop,
   type AgentLoopEvent,

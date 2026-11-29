@@ -1,13 +1,13 @@
 .browser-studio {
-  --bs-bg: var(--bg, #0d1117);
-  --bs-surface: var(--surface, #161b22);
-  --bs-surface-2: var(--surface-2, #1f2630);
-  --bs-fg: var(--fg, #e6edf3);
-  --bs-muted: var(--muted, #8b949e);
-  --bs-border: var(--border, #30363d);
+  --bs-bg: var(--background, var(--bg, #0d1117));
+  --bs-surface: var(--card, var(--surface, #161b22));
+  --bs-surface-2: var(--secondary, var(--surface-2, #1f2630));
+  --bs-fg: var(--foreground, var(--fg, #e6edf3));
+  --bs-muted: var(--muted-foreground, #8b949e);
+  --bs-border: var(--subtle-border, var(--border, #30363d));
   --bs-accent: var(--primary, #58a6ff);
-  --bs-ok: #3fb950;
-  --bs-danger: #f85149;
+  --bs-ok: var(--mint, #3fb950);
+  --bs-danger: var(--destructive, #f85149);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 0.75rem;
@@ -253,6 +253,34 @@
   grid-template-rows: minmax(22rem, 1fr) auto;
   min-height: 0;
   height: 100%;
+}
+
+.browser-studio-preview-stage .studio-original-preview {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 24rem;
+  display: grid;
+  place-items: stretch;
+}
+
+.browser-studio-preview-stage .studio-original-preview .player-slot,
+.browser-studio-preview-stage .studio-original-preview .player-wrap,
+.browser-studio-preview-stage .studio-original-preview .player-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 24rem;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+.browser-studio-preview-stage .studio-original-preview .player-embedded:not(.player-expanded):not(:fullscreen) {
+  position: relative;
+}
+
+.browser-studio-preview-stage .studio-original-preview .player-corner-info {
+  display: none;
 }
 
 .browser-studio-frame {

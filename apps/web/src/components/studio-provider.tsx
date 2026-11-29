@@ -26,6 +26,7 @@ function OpeningConnections() {
 const StudioConnections = lazy(() => import('./studio-connections'));
 const StudioContext = createContext<{
   client?: StudioClient;
+  clientError?: string;
   mounted: boolean;
   reconnect: () => void;
   openConnections: () => void;
@@ -40,6 +41,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const identity = useNostr();
   const [connectionAttempt, retry] = useState(0);
   const [client, setClient] = useState<StudioClient>();
+  const [clientError, setClientError] = useState<string>();
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLElement | null>(null);
@@ -51,22 +53,30 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener('pagehide', pageHide);
     setClient(undefined);
+    setClientError(undefined);
     const origin = import.meta.env.DEV
       ? localStudioOrigin(window.location.origin, import.meta.env.VITE_QUICK_VIBE_PORT || '4195')
       : undefined;
     if (origin) setClient(localStudioClient(origin));
     else if (identity.pubkey) {
       const pubkey = identity.pubkey;
-      void import('../../../studio/hosted-client').then(({ hostedStudioClient }) => {
-        if (!live) return;
-        const hosted = hostedStudioClient(window.location.origin, {
-          pubkey,
-          currentPubkey: () => browserIdentity().state.pubkey ?? undefined,
-          sign: (key, template) => browserIdentity().sign(key, template),
+      void import('../../../studio/hosted-client')
+        .then(({ hostedStudioClient }) => {
+          if (!live) return;
+          const hosted = hostedStudioClient(window.location.origin, {
+            pubkey,
+            currentPubkey: () => browserIdentity().state.pubkey ?? undefined,
+            sign: (key, template) => browserIdentity().sign(key, template),
+          });
+          dispose = hosted.close;
+          setClient(hosted);
+        })
+        .catch((error) => {
+          if (!live) return;
+          setClientError(
+            error instanceof Error ? error.message : 'Hosted Studio is unavailable on this origin.',
+          );
         });
-        dispose = hosted.close;
-        setClient(hosted);
-      });
     }
     setMounted(true);
     return () => {
@@ -88,6 +98,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     <StudioContext.Provider
       value={{
         client,
+        clientError,
         mounted,
         reconnect: () => retry((n) => n + 1),
         openConnections: () => {
