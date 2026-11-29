@@ -364,8 +364,10 @@ export async function runBrowserAgentLoop(input: {
     }
   };
 
+  let stepStartMessageCount = messages.length;
   try {
     for (let step = 1; step <= maxSteps; step += 1) {
+      stepStartMessageCount = messages.length;
       if (isAborted()) {
         return {
           status: 'cancelled',
@@ -387,6 +389,7 @@ export async function runBrowserAgentLoop(input: {
       });
 
       if (isAborted()) {
+        messages.length = stepStartMessageCount;
         return {
           status: 'cancelled',
           reply: lastReply || 'Agent run cancelled.',
@@ -427,6 +430,8 @@ export async function runBrowserAgentLoop(input: {
 
       for (const call of calls) {
         if (isAborted()) {
+          // Roll back the incomplete tool-call turn so subsequent LLM requests stay balanced.
+          messages.length = stepStartMessageCount;
           return {
             status: 'cancelled',
             reply: lastReply || 'Agent run cancelled.',
@@ -472,6 +477,7 @@ export async function runBrowserAgentLoop(input: {
     };
   } catch (error) {
     if (isAborted() || (error instanceof DiagnosticError && error.code === 'CANCELLED')) {
+      messages.length = stepStartMessageCount;
       return {
         status: 'cancelled',
         reply: lastReply || 'Agent run cancelled.',

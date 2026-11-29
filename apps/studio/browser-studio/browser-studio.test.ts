@@ -218,6 +218,16 @@ test('starter seeding compiles end-to-end via browser-compiler from BrowserGit a
   const failed = await ws.compile();
   expect(failed.ok).toBe(false);
   if (!failed.ok) expect(failed.error).toContain('TS2304');
+
+  // Embedded asset paths in napplet.assets.json are validated through gitPath().
+  await engine.writeFile(
+    'napplet.assets.json',
+    JSON.stringify({
+      version: 1,
+      assets: [{ id: 'bad', path: 'assets/.env', mime: 'text/plain', storage: 'embedded' }],
+    }),
+  );
+  await expect(ws.compile()).rejects.toThrow('Invalid embedded asset path');
 }, 20000);
 
 test('standalone HTML import via Blossom verifies SHA-256, strips host CSP, and compiles cleanly', async () => {
@@ -267,15 +277,22 @@ test('standalone HTML import via Blossom verifies SHA-256, strips host CSP, and 
 }, 20000);
 
 test('BYOK LLM adapters enforce key isolation from napplet.soy, send provider headers, and redact secrets', async () => {
-  // Keys must NEVER be allowed to target napplet.soy or the hosting web shell origin.
+  // Keys must NEVER be allowed to target napplet.soy (including trailing DNS dots) or the hosting web shell origin.
   expect(() => validateLlmEndpoint('https://napplet.soy/api/llm', 'openrouter')).toThrow(
     'napplet.soy',
   );
+  expect(() => validateLlmEndpoint('https://napplet.soy./v1', 'openrouter')).toThrow('napplet.soy');
   expect(() => validateLlmEndpoint('https://api.napplet.soy/v1', 'openai-compatible')).toThrow(
+    'napplet.soy',
+  );
+  expect(() => validateLlmEndpoint('https://api.napplet.soy./v1', 'openai-compatible')).toThrow(
     'napplet.soy',
   );
   expect(() =>
     validateLlmEndpoint('http://127.0.0.1:3000/api', 'openai-compatible', 'http://127.0.0.1:3000'),
+  ).toThrow('hosting website origin');
+  expect(() =>
+    validateLlmEndpoint('https://shell.example.:443/v1', 'openrouter', 'https://shell.example'),
   ).toThrow('hosting website origin');
   expect(() => validateLlmEndpoint('http://example.com/v1', 'openrouter')).toThrow('HTTPS');
   expect(() =>
@@ -421,6 +438,16 @@ test('BYOK LLM adapters enforce key isolation from napplet.soy, send provider he
     },
   };
   const store = new BrowserLlmKeyStore(mockStorage);
+  expect(() =>
+    store.save({
+      provider: 'openrouter',
+      endpoint: 'https://napplet.soy./v1',
+      model: 'test-model',
+      apiKey: 'secret-must-not-save',
+      storageMode: 'localStorage',
+    }),
+  ).toThrow('napplet.soy');
+  expect(backing.size).toBe(0);
   store.save({
     provider: 'openrouter',
     endpoint: 'https://openrouter.ai/api/v1',
@@ -568,25 +595,45 @@ test('browser agent tool loop edits, compiles, repairs, blocks traversal/oversiz
   expect(capped.steps).toBe(3);
   expect(capped.diagnostic?.code).toBe('AGENT_STEP_LIMIT');
 
-  // AbortSignal cancels cleanly before/during loop.
-  const controller = new AbortController();
-  const cancellingClient: LlmClient = {
+  // AbortSignal cancels cleanly mid-batch and rolls back the incomplete tool-call turn
+  // so no unmatched assistant toolCalls remain in history.
+  const midBatchController = new AbortController();
+  const baseWorkspace = ws.agentWorkspace();
+  let executedCount = 0;
+  const midBatchClient: LlmClient = {
     async complete() {
-      controller.abort();
       return {
-        text: '',
+        text: 'Running two tools.',
         finishReason: 'tool_calls',
-        toolCalls: [{ id: 'never', name: 'list_files', arguments: {} }],
+        toolCalls: [
+          { id: 'batch_1', name: 'list_files', arguments: {} },
+          { id: 'batch_2', name: 'read_file', arguments: { path: 'index.html' } },
+        ],
       };
     },
   };
-  const cancelled = await runBrowserAgentLoop({
-    prompt: 'Cancel me',
-    client: cancellingClient,
-    workspace: ws.agentWorkspace(),
-    signal: controller.signal,
+  const midBatchCancelled = await runBrowserAgentLoop({
+    prompt: 'Cancel mid-batch',
+    client: midBatchClient,
+    workspace: {
+      ...baseWorkspace,
+      listFiles: async (prefix) => {
+        executedCount += 1;
+        const files = await baseWorkspace.listFiles(prefix);
+        midBatchController.abort();
+        return files;
+      },
+    },
+    signal: midBatchController.signal,
   });
-  expect(cancelled.status).toBe('cancelled');
+  expect(midBatchCancelled.status).toBe('cancelled');
+  expect(executedCount).toBe(1);
+  // Every assistant toolCalls message must have matching tool responses (none left orphaned).
+  const orphanedAssistant = midBatchCancelled.messages.filter(
+    (m) => m.role === 'assistant' && m.toolCalls?.length,
+  );
+  expect(orphanedAssistant).toHaveLength(0);
+  expect(midBatchCancelled.messages.some((m) => m.role === 'tool')).toBe(false);
 }, 20000);
 
 test('publishFromBrowser uploads to Blossom, pushes GRASP main, and publishes valid NIP-5D manifest', async () => {
@@ -702,6 +749,20 @@ test('proposeFromBrowser signs NIP-34 kind-1618/1619, pushes refs/nostr/<event-i
   expect(await sourceGit(bare, ['rev-parse', `refs/nostr/${second.event.id}`])).toBe(
     proposed2.head,
   );
+
+  // Non-root author cannot publish kind-1619 updates for another author's proposal.
+  await expect(
+    proposeFromBrowser({
+      repository,
+      description: 'Unauthorized revision update',
+      baseCommit: base.head,
+      existingProposal: { rootId: first.proposalId, rootPubkey: '9'.repeat(64) },
+      git: engine,
+      signer,
+      local: true,
+      client: relay.client,
+    }),
+  ).rejects.toThrow('Only the original proposal author');
 
   // Third-party Git host without CORS produces clear actionable PROPOSAL_GIT_CORS diagnostic.
   const noCorsGit = {

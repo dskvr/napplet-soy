@@ -601,7 +601,7 @@ export class BrowserGit {
       ref: 'refs/heads/main',
     };
     const http = boundedGitHttp(url, expectation);
-    const refs = await git.listServerRefs({ http, url });
+    const refs = await git.listServerRefs({ http, url, protocolVersion: 1 });
     const remoteMain = refs.find((r) => r.ref === 'refs/heads/main')?.oid ?? ZERO_OID;
     if (remoteMain !== expected)
       throw new Error('GRASP main changed; refusing to overwrite another revision.');
@@ -619,7 +619,7 @@ export class BrowserGit {
       throw new Error(
         `GRASP rejected the Git push: ${redactDiagnostic(pushed.error ?? 'Ref update rejected', 800)}`,
       );
-    const after = await git.listServerRefs({ http: boundedGitHttp(url), url });
+    const after = await git.listServerRefs({ http: boundedGitHttp(url), url, protocolVersion: 1 });
     if (after.find((r) => r.ref === 'refs/heads/main')?.oid !== state.head)
       throw new Error(
         'Push returned without confirming the exact commit. Check GRASP state before retrying.',
@@ -640,7 +640,7 @@ export class BrowserGit {
       throw new Error(
         'Browser HEAD changed after signing the proposal. Reload or prepare a new revision.',
       );
-    const refs = await git.listServerRefs({ http: boundedGitHttp(url), url });
+    const refs = await git.listServerRefs({ http: boundedGitHttp(url), url, protocolVersion: 1 });
     const existing = refs.find((r) => r.ref === remoteRef);
     if (existing?.oid === state.head) {
       return { ref: remoteRef, commit: state.head, alreadyHosted: true };
@@ -669,7 +669,7 @@ export class BrowserGit {
       throw new Error(
         `GRASP rejected the proposal push: ${redactDiagnostic(pushed.error ?? 'Ref update rejected', 800)}`,
       );
-    const after = await git.listServerRefs({ http: boundedGitHttp(url), url });
+    const after = await git.listServerRefs({ http: boundedGitHttp(url), url, protocolVersion: 1 });
     if (after.find((r) => r.ref === remoteRef)?.oid !== state.head)
       throw new Error(
         `Push returned without confirming ${remoteRef} at ${state.head}. Check GRASP state before retrying.`,

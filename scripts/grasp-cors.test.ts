@@ -58,7 +58,9 @@ function assertGraspCorsBlock(block: string, label: string) {
   const preflightHandle = extractBlock(block, /handle @git_cors_preflight\s*\{/);
   expect(preflightHandle).toContain('Access-Control-Allow-Origin *');
   expect(preflightHandle).toContain('Access-Control-Allow-Methods "GET, POST, OPTIONS"');
-  expect(preflightHandle).toContain('Access-Control-Allow-Headers "Content-Type, Authorization"');
+  expect(preflightHandle).toContain(
+    'Access-Control-Allow-Headers "Content-Type, Authorization, Git-Protocol"',
+  );
   expect(preflightHandle).toContain('Access-Control-Expose-Headers "Content-Type"');
   expect(preflightHandle).toContain('respond 204');
   expect(preflightHandle).not.toContain('reverse_proxy');
@@ -73,7 +75,9 @@ function assertGraspCorsBlock(block: string, label: string) {
   expect(smartHandle).toContain('defer');
   expect(smartHandle).toContain('Access-Control-Allow-Origin *');
   expect(smartHandle).toContain('Access-Control-Allow-Methods "GET, POST, OPTIONS"');
-  expect(smartHandle).toContain('Access-Control-Allow-Headers "Content-Type, Authorization"');
+  expect(smartHandle).toContain(
+    'Access-Control-Allow-Headers "Content-Type, Authorization, Git-Protocol"',
+  );
   expect(smartHandle).toContain('Access-Control-Expose-Headers "Content-Type"');
   expect(smartHandle).toContain('reverse_proxy 127.0.0.1:19349');
 

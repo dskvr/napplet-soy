@@ -463,7 +463,7 @@ $git_domain {
     header {
       Access-Control-Allow-Origin *
       Access-Control-Allow-Methods "GET, POST, OPTIONS"
-      Access-Control-Allow-Headers "Content-Type, Authorization"
+      Access-Control-Allow-Headers "Content-Type, Authorization, Git-Protocol"
       Access-Control-Expose-Headers "Content-Type"
       Access-Control-Max-Age 86400
     }
@@ -477,7 +477,7 @@ $git_domain {
       defer
       Access-Control-Allow-Origin *
       Access-Control-Allow-Methods "GET, POST, OPTIONS"
-      Access-Control-Allow-Headers "Content-Type, Authorization"
+      Access-Control-Allow-Headers "Content-Type, Authorization, Git-Protocol"
       Access-Control-Expose-Headers "Content-Type"
     }
     reverse_proxy 127.0.0.1:19349

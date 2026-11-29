@@ -138,12 +138,14 @@ async function startSmartHttpGitFixture(bareRepoDir: string, repoPath = '/npub1t
     return new Uint8Array(stdout);
   };
 
+  const seenInfoRefHeaders: Array<string | null> = [];
   const server = Bun.serve({
     hostname: '127.0.0.1',
     port: 0,
     async fetch(request) {
       const url = new URL(request.url);
       if (url.pathname === `${repoPath}/info/refs`) {
+        seenInfoRefHeaders.push(request.headers.get('git-protocol'));
         const svc = url.searchParams.get('service');
         if (svc !== 'git-upload-pack' && svc !== 'git-receive-pack') {
           return new Response('Unsupported service', { status: 400 });
@@ -186,6 +188,7 @@ async function startSmartHttpGitFixture(bareRepoDir: string, repoPath = '/npub1t
   });
   return {
     url: `http://127.0.0.1:${server.port}${repoPath}`,
+    seenInfoRefHeaders,
     stop: () => server.stop(true),
   };
 }
@@ -305,6 +308,9 @@ test('BrowserGit.pushProposalRef pushes refs/nostr/<event-id>, verifies read-bac
       'refusing to overwrite an immutable proposal ref',
     );
     expect(await sourceGit(bare, ['rev-parse', ref])).toBe(proposed.head);
+    // listServerRefs uses protocolVersion: 1 so no non-safelisted Git-Protocol header is needed.
+    expect(remote.seenInfoRefHeaders.length).toBeGreaterThan(0);
+    expect(remote.seenInfoRefHeaders.every((v) => v === null)).toBe(true);
   } finally {
     remote.stop();
   }

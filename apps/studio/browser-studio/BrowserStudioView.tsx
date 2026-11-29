@@ -18,6 +18,7 @@ import type { BrowserCompiledArtifact } from './compiler';
 import {
   BROWSER_LLM_PRESETS,
   BrowserLlmKeyStore,
+  validateLlmEndpoint,
   type BrowserLlmConfig,
   type BrowserLlmProviderId,
   type LlmMessage,
@@ -136,6 +137,7 @@ export function BrowserStudioView({
   const keyStore = useMemo(() => new BrowserLlmKeyStore(), []);
   const [llmConfig, setLlmConfig] = useState<BrowserLlmConfig>(() => keyStore.get());
   const [showApiKey, setShowApiKey] = useState(false);
+  const [settingsError, setSettingsError] = useState('');
 
   const workspaceRef = useRef<BrowserStudioWorkspace | null>(null);
   const hostRef = useRef<ReturnType<typeof attachNappletHost> | undefined>(undefined);
@@ -512,7 +514,13 @@ export function BrowserStudioView({
           )}
         </div>
         <div className="browser-studio-actions">
-          <button type="button" onClick={() => setDialog('settings')}>
+          <button
+            type="button"
+            onClick={() => {
+              setSettingsError('');
+              setDialog('settings');
+            }}
+          >
             AI Key ({BROWSER_LLM_PRESETS[llmConfig.provider].label.split(' ')[0]})
           </button>
           <button
@@ -950,12 +958,25 @@ export function BrowserStudioView({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const saved = keyStore.save(llmConfig);
-            setLlmConfig(saved);
-            setStatusMessage(`Saved ${BROWSER_LLM_PRESETS[saved.provider].label} settings locally (${saved.storageMode}).`);
-            setDialog(null);
+            setSettingsError('');
+            try {
+              const endpoint = validateLlmEndpoint(llmConfig.endpoint, llmConfig.provider);
+              const saved = keyStore.save({ ...llmConfig, endpoint });
+              setLlmConfig(saved);
+              setStatusMessage(
+                `Saved ${BROWSER_LLM_PRESETS[saved.provider].label} settings locally (${saved.storageMode}).`,
+              );
+              setDialog(null);
+            } catch (error) {
+              setSettingsError(formatDiagnostic(diagnose(error, 'save browser AI settings')));
+            }
           }}
         >
+          {settingsError && (
+            <p className="browser-studio-alert" role="alert">
+              {settingsError}
+            </p>
+          )}
           <div className="browser-studio-field">
             <label htmlFor={`${uid}-provider`}>Provider</label>
             <select

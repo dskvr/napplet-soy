@@ -6,6 +6,7 @@ import {
 import { ProtocolClient } from '../../../packages/client/src/nostr';
 import { DiagnosticError, redactDiagnostic } from '../../../packages/diagnostics/src';
 import { sha256, SNAPSHOT_KIND, type SignedEvent } from '../../../packages/protocol/src';
+import { validateManifest } from '../../../packages/protocol/src/manifest';
 import {
   gitOid,
   gitProposalRef,
@@ -180,6 +181,17 @@ export async function proposeFromBrowser(input: {
         { operation: 'prepare browser proposal' },
       );
     }
+    if (input.existingProposal.rootPubkey !== input.signer.pubkey) {
+      throw new DiagnosticError(
+        'PROPOSAL_AUTHOR_MISMATCH',
+        'Only the original proposal author can publish kind-1619 revision updates.',
+        {
+          operation: 'prepare browser proposal',
+          recovery:
+            'Switch to the original proposal author account, or submit a new root proposal (kind 1618) under your current account.',
+        },
+      );
+    }
   }
 
   const ownedClient = !input.client;
@@ -217,6 +229,7 @@ export async function proposeFromBrowser(input: {
           ...(input.preview.requires ?? []).map((r) => ['R', r]),
         ],
       });
+      await validateManifest(previewManifest);
       const descriptorBytes = new TextEncoder().encode(
         JSON.stringify({
           version: 1,

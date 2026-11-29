@@ -10,7 +10,7 @@ import {
 import { browserBuildDelta } from '../browser-build-cache';
 import { BrowserBuildRunner } from '../browser-build-runner';
 import { compileBrowserProject } from '../browser-compiler';
-import { toBase64 } from '../browser-git-contract';
+import { gitPath, toBase64 } from '../browser-git-contract';
 import { browserVirtualSdkFiles } from './virtual-sdk';
 
 export type BrowserWorkspaceFiles = {
@@ -96,11 +96,17 @@ export async function prepareBrowserWorkspaceBuild(
     }
     for (const asset of manifest.assets ?? []) {
       if (asset.storage !== 'embedded') continue;
-      if (!asset.path.startsWith('assets/') || asset.path.includes('..')) {
+      let safeAssetPath: string;
+      try {
+        safeAssetPath = gitPath(asset.path);
+      } catch {
         throw compilerProfileError(`Invalid embedded asset path: ${asset.path}`);
       }
-      const bytes = await workspace.readBytes(asset.path);
-      files['/' + asset.path] = `data:${asset.mime};base64,${toBase64(bytes)}`;
+      if (!safeAssetPath.startsWith('assets/')) {
+        throw compilerProfileError(`Invalid embedded asset path: ${asset.path}`);
+      }
+      const bytes = await workspace.readBytes(safeAssetPath);
+      files['/' + safeAssetPath] = `data:${asset.mime};base64,${toBase64(bytes)}`;
     }
   }
 

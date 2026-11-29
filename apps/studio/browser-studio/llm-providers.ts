@@ -102,6 +102,12 @@ export function scrubSecret(value: string, secret?: string, limit = 2000): strin
   return redactDiagnostic(cleaned, limit);
 }
 
+function normalizedOriginTuple(url: URL) {
+  const host = url.hostname.toLowerCase().replace(/\.+$/, '');
+  const port = url.port || (url.protocol === 'https:' ? '443' : url.protocol === 'http:' ? '80' : '');
+  return `${url.protocol}//${host}:${port}`;
+}
+
 /**
  * Validate a browser BYOK LLM endpoint.
  * Keys must never be transmitted to napplet.soy or the hosting web shell origin.
@@ -132,8 +138,8 @@ export function validateLlmEndpoint(
       },
     );
   }
-  const host = url.hostname.toLowerCase();
-  if (host === 'napplet.soy' || host.endsWith('.napplet.soy')) {
+  const host = url.hostname.toLowerCase().replace(/\.+$/, '');
+  if (!host || host === 'napplet.soy' || host.endsWith('.napplet.soy')) {
     throw new DiagnosticError(
       'LLM_KEY_ISOLATION',
       'Browser Studio never sends your LLM API key to napplet.soy servers.',
@@ -143,15 +149,22 @@ export function validateLlmEndpoint(
       },
     );
   }
-  if (currentSiteOrigin && url.origin === currentSiteOrigin) {
-    throw new DiagnosticError(
-      'LLM_KEY_ISOLATION',
-      'Browser Studio refuses to send your LLM API key to the hosting website origin.',
-      {
-        operation: 'validate LLM endpoint',
-        recovery: 'Point the endpoint to your external provider or a separate local LLM port (e.g. http://127.0.0.1:11434/v1).',
-      },
-    );
+  if (currentSiteOrigin) {
+    try {
+      const siteUrl = new URL(currentSiteOrigin);
+      if (normalizedOriginTuple(url) === normalizedOriginTuple(siteUrl)) {
+        throw new DiagnosticError(
+          'LLM_KEY_ISOLATION',
+          'Browser Studio refuses to send your LLM API key to the hosting website origin.',
+          {
+            operation: 'validate LLM endpoint',
+            recovery: 'Point the endpoint to your external provider or a separate local LLM port (e.g. http://127.0.0.1:11434/v1).',
+          },
+        );
+      }
+    } catch (error) {
+      if (error instanceof DiagnosticError) throw error;
+    }
   }
   const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(host);
   if (url.protocol === 'https:') {
@@ -202,11 +215,14 @@ export class BrowserLlmKeyStore {
           ? parsed.provider
           : 'openrouter';
       const preset = BROWSER_LLM_PRESETS[provider];
+      const rawEndpoint =
+        typeof parsed.endpoint === 'string' && parsed.endpoint.trim()
+          ? parsed.endpoint.trim()
+          : preset.defaultEndpoint;
+      const safeEndpoint = validateLlmEndpoint(rawEndpoint, provider);
       return {
         provider,
-        endpoint: typeof parsed.endpoint === 'string' && parsed.endpoint.trim()
-          ? parsed.endpoint.trim()
-          : preset.defaultEndpoint,
+        endpoint: safeEndpoint,
         model: typeof parsed.model === 'string' && parsed.model.trim()
           ? parsed.model.trim()
           : preset.defaultModel,
@@ -222,10 +238,11 @@ export class BrowserLlmKeyStore {
     return { ...this.memory };
   }
 
-  save(next: BrowserLlmConfig): BrowserLlmConfig {
+  save(next: BrowserLlmConfig, currentSiteOrigin?: string): BrowserLlmConfig {
+    const endpoint = validateLlmEndpoint(next.endpoint, next.provider, currentSiteOrigin);
     this.memory = {
       provider: next.provider,
-      endpoint: next.endpoint.trim(),
+      endpoint,
       model: next.model.trim(),
       apiKey: next.apiKey.trim(),
       storageMode: next.storageMode,
