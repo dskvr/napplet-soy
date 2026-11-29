@@ -10,27 +10,32 @@ export function parseStudioMode(value: string | null | undefined): StudioMode | 
   return null;
 }
 
+function isHostedDeepLink(url: URL): boolean {
+  const route = studioRoute(url);
+  return route.view === 'project' || (route.view === 'create' && Boolean(route.source));
+}
+
 /**
  * True when the URL explicitly pins a Studio mode (`?mode=browser|hosted`)
- * or targets a Hosted Studio draft UUID (`/studio/<uuid>`).
+ * or targets a Hosted Studio draft UUID (`/studio/<uuid>`) or remix source (`/studio/create?source=...`).
  */
 export function hasExplicitStudioMode(url: URL): boolean {
   if (parseStudioMode(url.searchParams.get('mode'))) return true;
-  return studioRoute(url).view === 'project';
+  return isHostedDeepLink(url);
 }
 
 /**
  * Resolve the active Studio mode from URL and optional saved preference.
  * Precedence:
  * 1. Explicit `?mode=browser` or `?mode=hosted` query parameter.
- * 2. Direct Hosted Studio draft link (`/studio/<uuid>`).
+ * 2. Direct Hosted Studio draft (`/studio/<uuid>`) or remix source (`/studio/create?source=...`) link.
  * 3. Saved user preference (`localStorage`).
  * 4. Default to `'browser'` (zero-server, works immediately even as a guest).
  */
 export function resolveStudioMode(url: URL, savedMode?: string | null): StudioMode {
   const explicit = parseStudioMode(url.searchParams.get('mode'));
   if (explicit) return explicit;
-  if (studioRoute(url).view === 'project') return 'hosted';
+  if (isHostedDeepLink(url)) return 'hosted';
   return parseStudioMode(savedMode) ?? 'browser';
 }
 

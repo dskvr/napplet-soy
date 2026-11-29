@@ -71,16 +71,19 @@ function stubHostedClient(spy: { apiCalls: number; subscribeCalls: number }): St
   };
 }
 
-test('studio mode resolution prioritizes explicit query params and hosted project UUIDs, defaulting to browser', () => {
+test('studio mode resolution prioritizes explicit query params, hosted draft UUIDs, and remix source links, defaulting to browser', () => {
   const uuid = '0602a60b-df41-4600-aed5-84bd70529892';
+  const remixUrl = `https://napplet.soy/studio/create?source=${encodeURIComponent('https://napplet.soy/r/' + 'a'.repeat(64))}&title=Remix+of+App`;
 
-  // Default on /studio and /studio/create is zero-server browser mode.
+  // Default on /studio and /studio/create (without source) is zero-server browser mode.
   expect(resolveStudioMode(new URL('https://napplet.soy/studio'))).toBe('browser');
   expect(resolveStudioMode(new URL('https://napplet.soy/studio/create'))).toBe('browser');
   expect(hasExplicitStudioMode(new URL('https://napplet.soy/studio'))).toBe(false);
+  expect(hasExplicitStudioMode(new URL('https://napplet.soy/studio/create'))).toBe(false);
 
   // Saved preference applies when URL does not explicitly pin a mode.
   expect(resolveStudioMode(new URL('https://napplet.soy/studio'), 'hosted')).toBe('hosted');
+  expect(resolveStudioMode(new URL('https://napplet.soy/studio/create'), 'hosted')).toBe('hosted');
   expect(resolveStudioMode(new URL('https://napplet.soy/studio'), 'invalid')).toBe('browser');
 
   // Explicit ?mode= always overrides saved preference and route defaults.
@@ -91,6 +94,12 @@ test('studio mode resolution prioritizes explicit query params and hosted projec
     'hosted',
   );
   expect(hasExplicitStudioMode(new URL('https://napplet.soy/studio?mode=hosted'))).toBe(true);
+
+  // Existing "Remix in browser" deep links (/studio/create?source=...) default to hosted so ?source= is preserved,
+  // unless ?mode=browser is explicitly requested.
+  expect(resolveStudioMode(new URL(remixUrl), 'browser')).toBe('hosted');
+  expect(hasExplicitStudioMode(new URL(remixUrl))).toBe(true);
+  expect(resolveStudioMode(new URL(`${remixUrl}&mode=browser`), 'hosted')).toBe('browser');
 
   // Direct Hosted Studio draft links default to hosted unless overridden with ?mode=browser.
   expect(resolveStudioMode(new URL(`https://napplet.soy/studio/${uuid}`), 'browser')).toBe(
