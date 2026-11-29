@@ -2,10 +2,10 @@ import { afterEach, expect, test } from 'bun:test';
 import * as fs from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { BrowserGit } from './browser-git-engine';
+import { BrowserGit, boundedGitHttp, verifyReceivePackCommand } from './browser-git-engine';
 import { exportBrowserGit } from './browser-git-export';
 import { sourceGit } from '../../packages/grasp/src/client';
-import { gitPath } from './browser-git-contract';
+import { ZERO_OID, gitPath, gitProposalRef } from './browser-git-contract';
 
 const temporary: string[] = [];
 afterEach(async () => {
@@ -118,4 +118,256 @@ test('native handoff refuses credential files and links without altering the pro
   expect((await fs.lstat(join(source, 'alias.md'))).isSymbolicLink()).toBe(true);
   for (const path of ['../escape', '/absolute', '.git/config', '.env', 'folder/.env.secret'])
     expect(() => gitPath(path)).toThrow();
+});
+
+async function startSmartHttpGitFixture(bareRepoDir: string, repoPath = '/npub1test/demo.git') {
+  const pktLine = (text: string) =>
+    (text.length + 4).toString(16).padStart(4, '0') + text;
+  const runGitRpc = async (service: 'upload-pack' | 'receive-pack', args: string[], stdin?: Uint8Array) => {
+    const proc = Bun.spawn(['git', service, '--stateless-rpc', ...args, bareRepoDir], {
+      stdin: stdin ? new Response(stdin as Uint8Array<ArrayBuffer>) : 'ignore',
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    const [stdout, stderr, code] = await Promise.all([
+      new Response(proc.stdout).arrayBuffer(),
+      new Response(proc.stderr).text(),
+      proc.exited,
+    ]);
+    if (code !== 0) throw new Error(`git ${service} failed (${code}): ${stderr}`);
+    return new Uint8Array(stdout);
+  };
+
+  const server = Bun.serve({
+    hostname: '127.0.0.1',
+    port: 0,
+    async fetch(request) {
+      const url = new URL(request.url);
+      if (url.pathname === `${repoPath}/info/refs`) {
+        const svc = url.searchParams.get('service');
+        if (svc !== 'git-upload-pack' && svc !== 'git-receive-pack') {
+          return new Response('Unsupported service', { status: 400 });
+        }
+        const sub = svc === 'git-upload-pack' ? 'upload-pack' : 'receive-pack';
+        const adv = await runGitRpc(sub, ['--advertise-refs']);
+        const header = new TextEncoder().encode(pktLine(`# service=${svc}\n`) + '0000');
+        const body = new Uint8Array(header.length + adv.length);
+        body.set(header, 0);
+        body.set(adv, header.length);
+        return new Response(body, {
+          headers: {
+            'Content-Type': `application/x-${svc}-advertisement`,
+            'Access-Control-Allow-Origin': '*',
+          },
+        });
+      }
+      if (url.pathname === `${repoPath}/git-upload-pack` && request.method === 'POST') {
+        const reqBytes = new Uint8Array(await request.arrayBuffer());
+        const out = await runGitRpc('upload-pack', [], reqBytes);
+        return new Response(out, {
+          headers: {
+            'Content-Type': 'application/x-git-upload-pack-result',
+            'Access-Control-Allow-Origin': '*',
+          },
+        });
+      }
+      if (url.pathname === `${repoPath}/git-receive-pack` && request.method === 'POST') {
+        const reqBytes = new Uint8Array(await request.arrayBuffer());
+        const out = await runGitRpc('receive-pack', [], reqBytes);
+        return new Response(out, {
+          headers: {
+            'Content-Type': 'application/x-git-receive-pack-result',
+            'Access-Control-Allow-Origin': '*',
+          },
+        });
+      }
+      return new Response('Not found', { status: 404 });
+    },
+  });
+  return {
+    url: `http://127.0.0.1:${server.port}${repoPath}`,
+    stop: () => server.stop(true),
+  };
+}
+
+test('BrowserGit.seed initializes a starter repository directly without server export and protects local edits', async () => {
+  const { engine, root } = await browserDisk();
+  const seeded = await engine.seed(
+    {
+      'index.html': '<!doctype html><script type="module" src="/src/main.ts"></script>',
+      'src/main.ts': 'console.log("hello");\n',
+    },
+    { message: 'Seed starter' },
+  );
+  expect(seeded.head).toMatch(/^[a-f0-9]{40}$/);
+  expect(seeded.base).toBe(seeded.head);
+  expect(seeded.revision).toBe(`seed:${seeded.head}`);
+  expect(seeded.changes).toHaveLength(0);
+  expect(seeded.files).toEqual(['index.html', 'src/main.ts']);
+  expect(await engine.rootCommit()).toBe(seeded.head);
+
+  // Persists across reload.
+  const reopened = (await browserDisk(root)).engine;
+  expect((await reopened.view()).head).toBe(seeded.head);
+  expect(await reopened.readFile('src/main.ts')).toBe('console.log("hello");\n');
+
+  // Dirty local work cannot be overwritten unless force: true.
+  await reopened.writeFile('src/main.ts', 'console.log("edited");\n');
+  await expect(reopened.seed({ 'index.html': '<h1>Overwrite</h1>' })).rejects.toThrow(
+    'no files were overwritten',
+  );
+  const replaced = await reopened.seed({ 'index.html': '<h1>Forced</h1>' }, { force: true });
+  expect(replaced.files).toEqual(['index.html']);
+
+  // Rejects private/traversal paths during seed.
+  await expect(engine.seed({ '../escape.ts': 'bad' }, { force: true })).rejects.toThrow();
+  await expect(engine.seed({ '.env': 'SECRET=1' }, { force: true })).rejects.toThrow();
+});
+
+test('BrowserGit agent file helpers list, write, edit, delete safely with size and path bounds', async () => {
+  const { engine } = await browserDisk();
+  await engine.seed({
+    'index.html': '<h1>App</h1>',
+    'src/main.ts': 'const a = 1;\nconst b = 1;\n',
+  });
+
+  expect(await engine.listFiles()).toEqual(['index.html', 'src/main.ts']);
+  expect(await engine.listFiles('src')).toEqual(['src/main.ts']);
+  await expect(engine.listFiles('../etc')).rejects.toThrow();
+
+  // writeFile creates nested directories and new files.
+  const afterCreate = await engine.writeFile('src/util/math.ts', 'export const add = (x: number) => x + 1;\n');
+  expect(afterCreate.files).toContain('src/util/math.ts');
+
+  // editFile enforces unique match unless replaceAll is true, and treats $& literally.
+  await expect(engine.editFile('src/main.ts', 'const ', 'let ')).rejects.toThrow('matched 2 times');
+  const multi = await engine.editFile('src/main.ts', 'const ', 'let ', { replaceAll: true });
+  expect(multi.replacements).toBe(2);
+  expect(await engine.readFile('src/main.ts')).toBe('let a = 1;\nlet b = 1;\n');
+
+  const literal = await engine.editFile('src/main.ts', 'let a = 1;', 'let a = "$&";');
+  expect(literal.replacements).toBe(1);
+  expect(await engine.readFile('src/main.ts')).toContain('"$&"');
+
+  // Oversized writes and private paths are rejected.
+  await expect(engine.writeFile('src/big.ts', 'x'.repeat(260 * 1024))).rejects.toThrow('256 KiB');
+  await expect(engine.writeFile('.env.local', 'API_KEY=bad')).rejects.toThrow('private files');
+  await expect(engine.writeFile('../outside.ts', 'bad')).rejects.toThrow();
+
+  // deleteFile removes file and cleans empty parent directories.
+  const afterDelete = await engine.deleteFile('src/util/math.ts');
+  expect(afterDelete.files).not.toContain('src/util/math.ts');
+  await expect(engine.deleteFile('src/missing.ts')).rejects.toThrow('File not found');
+});
+
+test('BrowserGit.pushProposalRef pushes refs/nostr/<event-id>, verifies read-back and enforces old-OID safety', async () => {
+  const bare = await folder();
+  await sourceGit(bare, ['init', '--bare', '--initial-branch=main']);
+  const remote = await startSmartHttpGitFixture(bare);
+  try {
+    const { engine } = await browserDisk();
+    const initial = await engine.seed({
+      'index.html': '<h1>Upstream</h1>',
+      'src/main.ts': 'export const version = 1;\n',
+    });
+    // Initial push of refs/heads/main using ZERO_OID.
+    expect(await engine.push(remote.url, ZERO_OID)).toBe(initial.head);
+    expect(await sourceGit(bare, ['rev-parse', 'refs/heads/main'])).toBe(initial.head);
+
+    // Create a new local commit for the proposal.
+    await engine.writeFile('src/main.ts', 'export const version = 2;\n');
+    const proposed = await engine.commit('Improve version', initial.head);
+    expect(await engine.mergeBase(initial.head, proposed.head)).toBe(initial.head);
+
+    const eventId = 'a'.repeat(64);
+    const ref = gitProposalRef(eventId);
+    expect(ref).toBe(`refs/nostr/${eventId}`);
+
+    // Dirty tree or wrong expectedCommit or bad eventId must fail before pushing.
+    await expect(engine.pushProposalRef(remote.url, 'not-hex')).rejects.toThrow('64-character');
+    await expect(engine.pushProposalRef(remote.url, eventId, initial.head)).rejects.toThrow(
+      'HEAD changed',
+    );
+
+    // Push immutable proposal ref to local smart-HTTP server.
+    const result = await engine.pushProposalRef(remote.url, eventId, proposed.head);
+    expect(result).toEqual({ ref, commit: proposed.head, alreadyHosted: false });
+    expect(await sourceGit(bare, ['rev-parse', ref])).toBe(proposed.head);
+
+    // Idempotent retry for the exact same commit returns alreadyHosted: true.
+    const retry = await engine.pushProposalRef(remote.url, eventId, proposed.head);
+    expect(retry).toEqual({ ref, commit: proposed.head, alreadyHosted: true });
+
+    // Refusing to overwrite an existing refs/nostr/<event-id> with a DIFFERENT commit.
+    await engine.writeFile('src/main.ts', 'export const version = 3;\n');
+    const newer = await engine.commit('Another change', proposed.head);
+    await expect(engine.pushProposalRef(remote.url, eventId, newer.head)).rejects.toThrow(
+      'refusing to overwrite an immutable proposal ref',
+    );
+    expect(await sourceGit(bare, ['rev-parse', ref])).toBe(proposed.head);
+  } finally {
+    remote.stop();
+  }
+});
+
+test('verifyReceivePackCommand and boundedGitHttp enforce strict pkt-line ref/OID and CORS diagnostics', async () => {
+  const newOid = 'b'.repeat(40);
+  const eventId = 'c'.repeat(64);
+  const ref = `refs/nostr/${eventId}`;
+  const makePkt = (cmd: string, trailing = '0000PACK') => {
+    const line = `${cmd}\0report-status\n`;
+    const len = (line.length + 4).toString(16).padStart(4, '0');
+    return new TextEncoder().encode(len + line + trailing);
+  };
+
+  expect(() =>
+    verifyReceivePackCommand(makePkt(`${ZERO_OID} ${newOid} ${ref}`), {
+      oldOid: ZERO_OID,
+      newOid,
+      ref,
+    }),
+  ).not.toThrow();
+
+  // Wrong old OID rejected.
+  expect(() =>
+    verifyReceivePackCommand(makePkt(`${'1'.repeat(40)} ${newOid} ${ref}`), {
+      oldOid: ZERO_OID,
+      newOid,
+      ref,
+    }),
+  ).toThrow('GRASP changed');
+
+  // Wrong ref rejected.
+  expect(() =>
+    verifyReceivePackCommand(makePkt(`${ZERO_OID} ${newOid} refs/heads/main`), {
+      oldOid: ZERO_OID,
+      newOid,
+      ref,
+    }),
+  ).toThrow('unexpected ref');
+
+  // Multiple ref updates in one push (missing 0000 flush-pkt) rejected.
+  expect(() =>
+    verifyReceivePackCommand(makePkt(`${ZERO_OID} ${newOid} ${ref}`, '0060extra'), {
+      oldOid: ZERO_OID,
+      newOid,
+      ref,
+    }),
+  ).toThrow('multiple ref updates');
+
+  // CORS/network fetch failure surfaces actionable CORS diagnostic.
+  const corsHttp = boundedGitHttp(
+    'https://git.example/npub1test/demo.git',
+    undefined,
+    (async () => {
+      throw new TypeError('Failed to fetch');
+    }) as unknown as typeof fetch,
+  );
+  await expect(
+    corsHttp.request({
+      url: 'https://git.example/npub1test/demo.git/info/refs?service=git-receive-pack',
+      method: 'GET',
+      headers: {},
+    }),
+  ).rejects.toThrow('CORS');
 });

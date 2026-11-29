@@ -1,0 +1,364 @@
+.browser-studio {
+  --bs-bg: var(--bg, #0d1117);
+  --bs-surface: var(--surface, #161b22);
+  --bs-surface-2: var(--surface-2, #1f2630);
+  --bs-fg: var(--fg, #e6edf3);
+  --bs-muted: var(--muted, #8b949e);
+  --bs-border: var(--border, #30363d);
+  --bs-accent: var(--primary, #58a6ff);
+  --bs-ok: #3fb950;
+  --bs-danger: #f85149;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  min-height: 78vh;
+  padding: 0.75rem;
+  background: var(--bs-bg);
+  color: var(--bs-fg);
+  font-family: inherit;
+}
+
+.browser-studio-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--bs-border);
+  border-radius: 0.625rem;
+  background: var(--bs-surface);
+}
+
+.browser-studio-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.browser-studio-title h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.browser-studio-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--bs-border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--bs-muted);
+}
+
+.browser-studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.browser-studio button {
+  font: inherit;
+  min-block-size: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--bs-border);
+  border-radius: 0.45rem;
+  background: var(--bs-surface-2);
+  color: var(--bs-fg);
+  cursor: pointer;
+}
+
+.browser-studio button.bs-primary {
+  border-color: var(--bs-accent);
+  background: color-mix(in srgb, var(--bs-accent) 20%, var(--bs-surface));
+}
+
+.browser-studio button.bs-danger {
+  border-color: var(--bs-danger);
+  color: var(--bs-danger);
+}
+
+.browser-studio button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.browser-studio :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--bs-accent);
+  outline-offset: 2px;
+}
+
+.browser-studio-grid {
+  display: grid;
+  grid-template-columns: minmax(20rem, 1fr) minmax(20rem, 1.15fr);
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+@media (max-width: 960px) {
+  .browser-studio-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.browser-studio-pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  border: 1px solid var(--bs-border);
+  border-radius: 0.625rem;
+  background: var(--bs-surface);
+  overflow: hidden;
+}
+
+/* Tabs follow modern-web-guidance: single horizontal row, underline via border on ::after */
+.browser-studio-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.25rem;
+  padding-inline: 0.5rem;
+  border-block-end: 1px solid var(--bs-border);
+  background: var(--bs-surface-2);
+}
+
+.browser-studio-tablist [role='tab'] {
+  position: relative;
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bs-muted);
+  padding: 0.6rem 0.85rem;
+}
+
+.browser-studio-tablist [role='tab'][aria-selected='true'] {
+  color: var(--bs-fg);
+}
+
+.browser-studio-tablist [role='tab'][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--bs-accent);
+}
+
+.browser-studio-panel-body {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  height: 100%;
+  overflow: auto;
+  align-content: start;
+}
+
+.browser-studio-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.browser-studio-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.browser-studio-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--bs-muted);
+}
+
+.browser-studio input:not([type='checkbox']):not([type='radio']),
+.browser-studio select,
+.browser-studio textarea {
+  font: inherit;
+  font-size: max(0.95rem, 1em);
+  min-block-size: 2.35rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--bs-border);
+  border-radius: 0.45rem;
+  background: var(--bs-bg);
+  color: var(--bs-fg);
+  box-sizing: border-box;
+}
+
+.browser-studio textarea.bs-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  min-block-size: 18rem;
+  resize: vertical;
+}
+
+@media (pointer: coarse) {
+  .browser-studio button,
+  .browser-studio input:not([type='checkbox']):not([type='radio']),
+  .browser-studio select {
+    min-block-size: 48px;
+  }
+}
+
+.browser-studio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.browser-studio-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45rem;
+  max-block-size: 20rem;
+  overflow: auto;
+}
+
+.browser-studio-log li {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--bs-border);
+  border-radius: 0.45rem;
+  background: var(--bs-bg);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.browser-studio-log li[data-kind='error'] {
+  border-color: var(--bs-danger);
+}
+
+.browser-studio-log li[data-kind='compiled'] {
+  border-color: var(--bs-ok);
+}
+
+.browser-studio-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-block-end: 1px solid var(--bs-border);
+  background: var(--bs-surface-2);
+  font-size: 0.82rem;
+}
+
+.browser-studio-preview-stage {
+  display: grid;
+  grid-template-rows: minmax(22rem, 1fr) auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.browser-studio-frame {
+  width: 100%;
+  height: 100%;
+  min-block-size: 24rem;
+  border: 0;
+  background: #000;
+}
+
+.browser-studio-alert {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--bs-danger);
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--bs-danger) 12%, var(--bs-bg));
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.browser-studio-status {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--bs-muted);
+}
+
+.browser-studio-diff {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.browser-studio-diff pre {
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--bs-border);
+  border-radius: 0.4rem;
+  background: var(--bs-bg);
+  max-block-size: 14rem;
+  overflow: auto;
+  font-size: 0.78rem;
+}
+
+/* Native modal <dialog> styling per modern-web-guidance dialog rules */
+dialog.browser-studio-dialog {
+  max-inline-size: min(36rem, calc(100vw - 2rem));
+  inline-size: 100%;
+  padding: 0;
+  border: 1px solid var(--bs-border);
+  border-radius: 0.75rem;
+  background: var(--bs-surface);
+  color: var(--bs-fg);
+}
+
+dialog.browser-studio-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.browser-studio-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.browser-studio-dialog[open] {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+dialog.browser-studio-dialog h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+dialog.browser-studio-dialog form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.browser-studio-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.browser-studio-checkbox input {
+  accent-color: var(--bs-accent);
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+}
+
+.browser-studio-filelist {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-block-size: 12rem;
+  overflow: auto;
+}
+
+.browser-studio-filelist button {
+  width: 100%;
+  text-align: start;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+}
