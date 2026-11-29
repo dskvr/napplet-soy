@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { finalizeEvent } from 'nostr-tools';
-import { publicNapplet, type PublicNapplet } from '../../backend/src/public-model';
-import type { SignedEvent } from '../../protocol/src';
-import { createWebIntentWorkspace } from '../../../apps/web/src/lib/intent-workspace-state';
-import { intentCatalogId } from './intent-session';
+import { publicNapplet, type PublicNapplet } from '../../../../packages/backend/src/public-model';
+import type { SignedEvent } from '../../../../packages/protocol/src';
+import { intentCatalogId } from '../../../../packages/runtime/src/intent-session';
+import { createWebIntentWorkspace } from './intent-workspace-state';
 
 const key = new Uint8Array(32).fill(75);
 async function model(

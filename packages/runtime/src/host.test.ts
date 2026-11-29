@@ -409,3 +409,43 @@ test('draft inference wire rejects foreign frames, revokes handles on account sw
     restore();
   }
 });
+
+
+test('resolveResource serves hash-verified private assets and rejects tampered bytes', async () => {
+  const napplet = fakeNappletFrame();
+  const restore = withGlobals({ window: napplet.window, localStorage: {} });
+  const png = new Uint8Array([
+    137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0,
+    0, 0, 31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 248, 255, 255, 63, 0, 5, 254,
+    2, 254, 167, 53, 129, 132, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
+  ]);
+  const { sha256 } = await import('../../protocol/src/artifact');
+  const goodHash = await sha256(png);
+  const badHash = 'b'.repeat(64);
+  const host = attachNappletHost({
+    ...base,
+    frame: napplet.frame,
+    identity: 'private-preview-assets',
+    resolveResource: async (hash) => {
+      if (hash === goodHash) return png;
+      if (hash === badHash) return new Uint8Array([1, 2, 3]);
+      return undefined;
+    },
+  });
+  napplet.hello();
+  try {
+    napplet.deliver({ type: 'resource.bytes', id: 'good', url: 'blossom:sha256:' + goodHash });
+    napplet.deliver({ type: 'resource.bytes', id: 'bad', url: 'blossom:sha256:' + badHash });
+    for (let i = 0; i < 40 && napplet.sent.length < 2; i++) await Bun.sleep(10);
+    const good = napplet.sent.find((m) => m.id === 'good');
+    const bad = napplet.sent.find((m) => m.id === 'bad');
+    expect(good?.type).toBe('resource.bytes.result');
+    expect(good?.mime).toBe('image/png');
+    expect(new Uint8Array(await (good!.blob as Blob).arrayBuffer())).toEqual(png);
+    expect(bad?.type).toBe('resource.bytes.error');
+    expect(bad?.error).toBe('blocked-by-policy');
+  } finally {
+    host.close();
+    restore();
+  }
+});

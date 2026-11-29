@@ -34,7 +34,6 @@ const state: StudioState = {
   projects: [project],
   model: 'Fixture',
   busy: project.id,
-  browserBuilds: true,
 };
 const requests: string[] = [];
 let delayPreview = false;
@@ -65,7 +64,6 @@ const client: StudioClient = {
 };
 function App() {
   const [route, setRoute] = useState<StudioRoute>({ view: 'project', id: project.id });
-  const [enabled, setEnabled] = useState(new URLSearchParams(location.search).has('browser'));
   (window as any).remixTest = {
     update(patch: Partial<Project>) {
       Object.assign(project, patch);
@@ -109,8 +107,6 @@ function App() {
           },
         }}
         OriginalPreview={StudioOriginalPreview}
-        browserBuild={{ enabled, setEnabled, status: '', session: undefined }}
-        setBrowserBuildAvailable={() => {}}
       />
     </div>
   );

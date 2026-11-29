@@ -6,13 +6,13 @@ import { StudioApp } from '../../../studio/ui';
 import { studioRoute } from '../../../studio/navigation';
 import { useStudio } from './studio-provider';
 import { StudioOriginalPreview } from './studio-original-preview';
+import { StudioDraftPreview } from './studio-draft-preview';
 
 export function StudioPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const identity = useNostr();
-  const { client, mounted, openConnections, browserBuild, setBrowserBuildAvailable, reconnect } =
-    useStudio();
+  const { client, mounted, openConnections, reconnect } = useStudio();
   const route = useMemo(
     () => studioRoute(new URL(location.href, 'http://shell.local')),
     [location.href],
@@ -28,7 +28,7 @@ export function StudioPage() {
         <button onClick={() => void identity.connect()}>Connect account</button>
       </section>
     );
-  if (!client || !browserBuild)
+  if (!client)
     return (
       <section className="create-page">
         <span className="eyebrow">YOUR IDEAS, A PLACE TO GROW</span>
@@ -55,10 +55,9 @@ export function StudioPage() {
       key={client.mode === 'hosted' ? identity.pubkey : 'local'}
       reconnect={reconnect}
       client={client}
-      browserBuild={browserBuild}
-      setBrowserBuildAvailable={setBrowserBuildAvailable}
       openConnections={openConnections}
       OriginalPreview={StudioOriginalPreview}
+      DraftPreview={StudioDraftPreview}
       route={route}
       navigate={(href) => {
         void navigate({ href });

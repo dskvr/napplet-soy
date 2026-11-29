@@ -1,14 +1,21 @@
 import { expect, test } from 'bun:test';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { finalizeEvent, generateSecretKey, getPublicKey } from 'nostr-tools';
 import { browserEngine } from '../../apps/cli/src/browser';
 import { HostedPreviews } from '../../apps/studio/hosting/previews';
 import { StudioSessions } from '../../apps/studio/hosting/sessions';
+import { ASSET_LOCK } from '../../packages/assets/src';
 import { sha256 } from '../../packages/protocol/src';
 
-test('the private preview player downloads verified HTML with its cookie and runs the game', async () => {
+const PNG_1X1 = new Uint8Array([
+  137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0,
+  0, 31, 21, 196, 137, 0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 248, 255, 255, 63, 0, 5, 254, 2,
+  254, 167, 53, 129, 132, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
+]);
+
+test('the native preview host verifies draft HTML and assets over Bearer HTTPS and runs in an opaque-origin sandbox', async () => {
   const root = await mkdtemp(join(tmpdir(), 'studio-preview-browser-'));
   let server: ReturnType<typeof Bun.serve> | undefined;
   let previews: HostedPreviews | undefined;
@@ -16,7 +23,6 @@ test('the private preview player downloads verified HTML with its cookie and run
     | Awaited<ReturnType<Awaited<ReturnType<typeof browserEngine>>['chromium']['launch']>>
     | undefined;
   try {
-    // Exercise Secure/HttpOnly cookies over real HTTPS, not manually copied headers.
     const certificate = Bun.spawn(
       [
         'openssl',
@@ -39,7 +45,8 @@ test('the private preview player downloads verified HTML with its cookie and run
     const certificateError = await new Response(certificate.stderr).text();
     if (await certificate.exited) throw new Error('Test certificate failed: ' + certificateError);
     let previewUrl = '';
-    const downloads: { status: number; cookie: boolean }[] = [];
+    let bearerToken = '';
+    const downloads: { path: string; status: number; auth: boolean }[] = [];
     server = Bun.serve({
       hostname: '127.0.0.1',
       port: 0,
@@ -47,22 +54,38 @@ test('the private preview player downloads verified HTML with its cookie and run
       async fetch(request) {
         const path = new URL(request.url).pathname;
         if (path === '/')
-          return new Response(`<iframe title="Studio preview" src="${previewUrl}"></iframe>`, {
-            headers: { 'Content-Type': 'text/html' },
-          });
+          return new Response(
+            `<!doctype html><div id="stage"></div><script type="module">
+              const headers = { Authorization: 'Bearer ' + ${JSON.stringify(bearerToken)} };
+              const base = ${JSON.stringify(previewUrl)};
+              const rev = await (await fetch(base + 'revision', { headers, cache: 'no-store' })).json();
+              const buf = await (await fetch(base + 'artifacts/' + rev.artifactHash, { headers, cache: 'no-store' })).arrayBuffer();
+              const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('');
+              if (digest !== rev.artifactHash) throw new Error('Digest mismatch');
+              const assetBuf = await (await fetch(base + 'assets/' + rev.assets[0].hash, { headers, cache: 'no-store' })).arrayBuffer();
+              window.__assetBytes = assetBuf.byteLength;
+              const frame = document.createElement('iframe');
+              frame.sandbox = 'allow-scripts';
+              frame.srcdoc = new TextDecoder().decode(buf);
+              document.getElementById('stage').appendChild(frame);
+            </script>`,
+            { headers: { 'Content-Type': 'text/html' } },
+          );
         if (!path.startsWith('/api/studio/preview/')) return new Response(null, { status: 404 });
         const response = await previews!.fetch(request);
-        if (path.includes('/artifacts/'))
-          downloads.push({ status: response.status, cookie: request.headers.has('cookie') });
+        downloads.push({
+          path,
+          status: response.status,
+          auth: request.headers.has('authorization'),
+        });
         return response;
       },
     });
     const origin = server.url.origin;
     const sessions = new StudioSessions(origin, () => true);
     const key = generateSecretKey(),
-      owner = getPublicKey(key),
-      client = getPublicKey(generateSecretKey());
-    const body = JSON.stringify({ client, nonce: crypto.randomUUID() });
+      owner = getPublicKey(key);
+    const body = JSON.stringify({ nonce: crypto.randomUUID() });
     const event = finalizeEvent(
       {
         kind: 27235,
@@ -76,9 +99,32 @@ test('the private preview player downloads verified HTML with its cookie and run
       },
       key,
     );
-    await sessions.authorize(
+    const session = await sessions.authorize(
       'Nostr ' + Buffer.from(JSON.stringify(event)).toString('base64'),
       body,
+    );
+    bearerToken = session.token;
+    await mkdir(join(root, 'assets'), { recursive: true });
+    const assetHash = await sha256(PNG_1X1);
+    const assetPath = `assets/${assetHash}.png`;
+    await writeFile(join(root, assetPath), PNG_1X1);
+    await writeFile(
+      join(root, ASSET_LOCK),
+      JSON.stringify({
+        version: 1,
+        assets: [
+          {
+            id: 'sprite',
+            path: assetPath,
+            mime: 'image/png',
+            bytes: PNG_1X1.length,
+            hash: assetHash,
+            storage: 'external',
+            license: 'CC0-1.0',
+            source: 'test fixture',
+          },
+        ],
+      }),
     );
     await writeFile(
       join(root, 'napplet.json'),
@@ -95,31 +141,34 @@ test('the private preview player downloads verified HTML with its cookie and run
     );
     previews = new HostedPreviews(origin, sessions);
     const preview = await previews.open(owner, root);
-    previewUrl = previews.grant(owner, client, preview.url);
+    previewUrl = preview.url;
     browser = await (await browserEngine()).chromium.launch({ headless: true });
     const context = await browser.newContext({ ignoreHTTPSErrors: true });
     const page = await context.newPage();
     await page.goto(origin);
-    await page.waitForFunction(() => {
-      const frame = document.querySelector('iframe')!;
-      const previewDocument = frame.contentDocument;
-      return (
-        previewDocument?.querySelector('#stage iframe') ||
-        previewDocument?.querySelector('#status')?.textContent?.includes('Download unavailable')
-      );
-    });
-    const host = page.frames().find((frame) => frame.url().startsWith(preview.url))!;
-    expect(await host.locator('#status').textContent()).not.toContain('Download unavailable');
-    const game = host.childFrames()[0]!;
+    await page.waitForSelector('#stage iframe');
+    const game = page.frames().find((frame) => frame !== page.mainFrame())!;
     expect(game).toBeDefined();
     await game.getByRole('button', { name: 'Play' }).click();
     expect(await game.locator('output').textContent()).toBe('1');
-    expect(downloads).toContainEqual({ status: 200, cookie: true });
     expect(await game.evaluate(() => location.origin)).toBe('null');
+    expect(await page.evaluate(() => (window as any).__assetBytes)).toBe(PNG_1X1.length);
+    expect(downloads.some((d) => d.path.includes('/artifacts/') && d.status === 200 && d.auth)).toBe(
+      true,
+    );
+    expect(downloads.some((d) => d.path.includes('/assets/') && d.status === 200 && d.auth)).toBe(
+      true,
+    );
     const anonymous = await browser.newContext({ ignoreHTTPSErrors: true });
-    expect((await anonymous.request.get(preview.url + 'revision')).status()).toBe(403);
-    sessions.revoke(client);
-    expect(await host.evaluate(async () => (await fetch('./revision')).status)).toBe(403);
+    expect((await anonymous.request.get(preview.url + 'revision')).status()).toBe(401);
+    sessions.revoke(session.id);
+    expect(
+      await page.evaluate(
+        async ([u, t]) =>
+          (await fetch(u + 'revision', { headers: { Authorization: 'Bearer ' + t } })).status,
+        [previewUrl, bearerToken],
+      ),
+    ).toBe(401);
   } finally {
     await browser?.close();
     previews?.close();

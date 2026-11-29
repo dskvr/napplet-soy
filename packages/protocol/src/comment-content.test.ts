@@ -2,7 +2,6 @@ import { test, expect } from 'bun:test';
 import { nip19 } from 'nostr-tools';
 import { commentParts } from './comment-content';
 import fixtures from '../../backend/data/catalog.json';
-import { PlaybackCoordinator } from '../../../apps/web/src/lib/playback-coordinator';
 
 test('comments preserve ordinary text and recognize portable, named, revision and profile references', () => {
   const reference = fixtures[0].naddr;
@@ -45,25 +44,4 @@ test('media supports exact NIP-92 URL metadata, optional hashes and bounded safe
     type: 'text',
     text: '<script>alert(1)</script>',
   });
-});
-
-test('explicit playback replaces earlier owners, while automatic previews cannot interrupt it', () => {
-  const state = new PlaybackCoordinator(),
-    a = {},
-    b = {},
-    c = {};
-  let stopped = 0;
-  expect(
-    state.claim(a, 'napplet', () => {
-      stopped++;
-      state.release(a);
-    }),
-  ).toBe(true);
-  expect(state.claim(b, 'preview', () => {})).toBe(false);
-  expect(state.claim(b, 'media', () => stopped++)).toBe(true);
-  expect(stopped).toBe(1);
-  state.release(a); // Old cleanup cannot clear the new owner.
-  expect(state.claim(c, 'preview', () => {})).toBe(false);
-  expect(state.claim(c, 'napplet', () => {})).toBe(true);
-  expect(stopped).toBe(2);
 });

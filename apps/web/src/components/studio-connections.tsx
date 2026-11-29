@@ -19,6 +19,23 @@ export default function StudioConnections({
   };
   useEffect(() => {
     let live = true;
+    if (client.subscribe) {
+      const stop = client.subscribe(
+        (event) => {
+          if (live && event.type === 'state') {
+            setState(event.state);
+            setError('');
+          }
+        },
+        (e) => {
+          if (live) setError(e.message);
+        },
+      );
+      return () => {
+        live = false;
+        stop();
+      };
+    }
     let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
       try {

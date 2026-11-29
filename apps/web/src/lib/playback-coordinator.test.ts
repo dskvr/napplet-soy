@@ -1,5 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import { PlaybackCoordinator } from '../../../apps/web/src/lib/playback-coordinator';
+import { PlaybackCoordinator } from './playback-coordinator';
+
+test('explicit playback replaces earlier owners, while automatic previews cannot interrupt it', () => {
+  const state = new PlaybackCoordinator(),
+    a = {},
+    b = {},
+    c = {};
+  let stopped = 0;
+  expect(
+    state.claim(a, 'napplet', () => {
+      stopped++;
+      state.release(a);
+    }),
+  ).toBe(true);
+  expect(state.claim(b, 'preview', () => {})).toBe(false);
+  expect(state.claim(b, 'media', () => stopped++)).toBe(true);
+  expect(stopped).toBe(1);
+  state.release(a); // Old cleanup cannot clear the new owner.
+  expect(state.claim(c, 'preview', () => {})).toBe(false);
+  expect(state.claim(c, 'napplet', () => {})).toBe(true);
+  expect(stopped).toBe(2);
+});
 
 describe('preview playback groups', () => {
   test('visible previews in one group play together and release independently', () => {
