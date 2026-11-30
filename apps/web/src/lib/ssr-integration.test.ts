@@ -15,6 +15,7 @@ import {
   createCatalogReadClient,
 } from '@soytec/service-contracts/ssr';
 import { catalogReadClient } from './catalog-client';
+import soyliRelease from './soyli-release.json';
 
 const webRoot = resolve(import.meta.dir, '../..');
 const ssrServerEntry = resolve(webRoot, 'dist/server/server.js');
@@ -403,7 +404,7 @@ test('stateless SSR renders catalog (/), detail (/n, /r, /a), profile (/p), /cre
   const createRes = await fetchSsr('/create');
   expect(createRes.status).toBe(200);
   const createHtml = await createRes.text();
-  expect(createHtml).toContain('https://github.com/soytec/soyli/releases/download/soyli-v0.35.0/');
+  expect(createHtml).toContain('https://github.com/soytec/soyli/releases/download/soyli-v0.36.0/');
   expect(createHtml).not.toContain('github.com/soytec/napplet-soy/releases');
 
   const studioRes = await fetchSsr('/studio');
@@ -481,6 +482,14 @@ test('production server.ts rejects NUL-byte and malformed percent-encoded paths 
       await Bun.sleep(100);
     }
     expect(ready).toBe(true);
+
+    const installRes = await fetch(`http://127.0.0.1:${port}/install.sh`);
+    expect(installRes.status).toBe(200);
+    const installScript = await installRes.text();
+    expect(installScript).toContain(`version=${soyliRelease.version}\n`);
+    expect(installScript).toContain(
+      `base="https://github.com/${soyliRelease.repository}/releases/download/soyli-v$version"`,
+    );
 
     for (const badPath of ['/%00', '/assets/%00foo', '/%ZZ']) {
       const res = await fetch(`http://127.0.0.1:${port}${badPath}`);

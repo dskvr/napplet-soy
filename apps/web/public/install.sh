@@ -3,7 +3,7 @@ set -eu
 
 # napplet soyLI creator CLI. Inspect this script before running it if you prefer.
 # Downloads are immutable by version; the archive is verified before extraction.
-version=0.35.0
+version=0.36.0
 # The updater uses this bundled installer with an explicitly checked stable release.
 version=${NAPPLET_RELEASE_VERSION:-$version}
 printf '%s\n' "$version" | grep -Eq '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' || { printf '%s\n' 'Invalid release version.' >&2; exit 1; }
@@ -62,11 +62,12 @@ printf 'Downloading napplet soyLI %s for %s…\n' "$version" "$os-$arch"
 if checksum_status=$(fetch "$base/$archive.sha256" "$stage/checksum" '%{http_code}'); then
   :
 elif [ -z "${NAPPLET_DOWNLOAD_BASE:-}" ] && [ "$checksum_status" = 404 ]; then
-  # Pre-split releases (<= 0.35.0) were published on soytec/napplet-soy before
-  # soyLI moved to soytec/soyli. Only a missing canonical checksum permits this
-  # fallback; network/auth errors and explicit alternate hosts never fall back.
+  # Releases through soyli-v0.35.0 and the dual-published soyli-v0.36.0 bridge
+  # release remain downloadable from soytec/napplet-soy. Only a missing canonical
+  # checksum permits this fallback; network/auth errors and explicit alternate
+  # hosts never fall back.
   base="https://github.com/soytec/napplet-soy/releases/download/soyli-v$version"
-  printf '%s\n' 'Release not at soytec/soyli yet; checking soytec/napplet-soy.' >&2
+  printf '%s\n' 'Release not at soytec/soyli yet; checking soytec/napplet-soy bridge channel.' >&2
   fetch "$base/$archive.sha256" "$stage/checksum"
 else
   fail "Could not download the release checksum from $base (HTTP $checksum_status). Existing installation was kept."
