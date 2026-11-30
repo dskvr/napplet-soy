@@ -20,15 +20,32 @@ export type GitView = {
   log: { oid: string; message: string }[];
 };
 export type GitDiff = { path: string; before: string; after: string };
+export const ZERO_OID = '0'.repeat(40);
+export type GitEditResult = { view: GitView; replacements: number };
+export type GitProposalPushResult = {
+  ref: string;
+  commit: string;
+  alreadyHosted: boolean;
+};
 export type GitCommand =
   | { type: 'status' }
   | { type: 'import'; snapshot: GitSnapshot }
+  | { type: 'seed'; files: Record<string, string>; message?: string; force?: boolean }
   | { type: 'clone'; url: string; commit: string }
+  | { type: 'list'; prefix?: string }
   | { type: 'read'; path: string }
+  | { type: 'readAll' }
   | { type: 'diff'; path: string }
   | { type: 'write'; path: string; text: string; expected: string }
+  | { type: 'writeFile'; path: string; text: string; expected?: string }
+  | { type: 'editFile'; path: string; oldText: string; newText: string; replaceAll?: boolean }
+  | { type: 'deleteFile'; path: string }
   | { type: 'commit'; message: string; expected: string }
-  | { type: 'export' };
+  | { type: 'export' }
+  | { type: 'push'; url: string; expected: string }
+  | { type: 'pushProposal'; url: string; eventId: string; expectedCommit?: string }
+  | { type: 'mergeBase'; oidA: string; oidB: string }
+  | { type: 'rootCommit' };
 export function gitPath(path: string) {
   if (
     !path ||
@@ -54,6 +71,14 @@ export function gitPath(path: string) {
 export function gitOid(oid: string) {
   if (!/^[a-f0-9]{40}$/.test(oid)) throw new Error('An exact SHA-1 Git commit is required.');
   return oid;
+}
+export function gitEventId(eventId: string) {
+  if (!/^[a-f0-9]{64}$/.test(eventId))
+    throw new Error('An exact 64-character lowercase hex Nostr event ID is required.');
+  return eventId;
+}
+export function gitProposalRef(eventId: string) {
+  return `refs/nostr/${gitEventId(eventId)}`;
 }
 export function gitUrl(input: string) {
   const u = new URL(input);
