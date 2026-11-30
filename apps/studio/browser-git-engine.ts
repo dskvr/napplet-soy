@@ -1,5 +1,5 @@
 import './browser-git-globals';
-import { redactDiagnostic } from '../../packages/diagnostics/src';
+import { redactDiagnostic } from '@soytec/protocol/diagnostics';
 import * as git from 'isomorphic-git';
 import type { FsClient, HttpClient } from 'isomorphic-git';
 import {

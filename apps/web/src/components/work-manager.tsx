@@ -7,14 +7,14 @@ import { savedLifecycles, saveLifecycle } from '@/lib/lifecycle';
 import { useWork, WorkDot } from '@/components/work-provider';
 import { WorkOverview } from '@/components/work-overview';
 import { useNavigate } from '@tanstack/react-router';
-import type { PublicNapplet } from '../../../../packages/backend/src/public-model';
+import type { PublicNapplet } from '@soytec/service-contracts/public-model';
 import {
   lifecycleUrl,
   nappletKey,
   parseReceipt,
   listingRemoved,
   type LifecycleReceipt,
-} from '../../../../packages/lifecycle/src';
+} from '../../../../packages/client/src/lifecycle';
 
 export function WorkManager({ hash }: { hash: string }) {
   const { pubkey, connect } = useNostr();

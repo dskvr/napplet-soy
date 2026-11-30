@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { finalizeEvent } from 'nostr-tools';
-import { publicNapplet, type PublicNapplet } from '../../../../packages/backend/src/public-model';
-import type { SignedEvent } from '../../../../packages/protocol/src';
-import { intentCatalogId } from '../../../../packages/runtime/src/intent-session';
+import { publicNapplet, type PublicNapplet } from '@soytec/service-contracts/public-model';
+import type { SignedEvent } from '@soytec/protocol';
+import { intentCatalogId } from '@soytec/runtime/intent-session';
 import { createWebIntentWorkspace } from './intent-workspace-state';
 
 const key = new Uint8Array(32).fill(75);

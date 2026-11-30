@@ -21,8 +21,8 @@ import { Button } from '@/components/ui/button';
 import { useNostr } from '@/components/nostr-provider';
 import { adminRequest, AdminRequestError } from '@/lib/admin-client';
 import { adminTarget, targetChoices, type Entity, type TargetChoice } from '@/lib/admin-targets';
-import type { ModerationAction } from '../../../../packages/moderation/src/policy';
-import type { AdminState } from '../../../../packages/moderation/src/admin-model';
+import type { ModerationAction } from '@soytec/service-contracts/moderation';
+import type { AdminState } from '@soytec/service-contracts/moderation';
 
 export const Route = createFileRoute('/admin')({
   head: () => ({

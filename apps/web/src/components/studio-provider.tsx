@@ -1,4 +1,4 @@
-import { shellActivity } from '../../../../packages/runtime/src/shell-ui';
+import { shellActivity } from '@soytec/runtime/shell-ui';
 import {
   createContext,
   lazy,
@@ -60,7 +60,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     if (origin) setClient(localStudioClient(origin));
     else if (identity.pubkey) {
       const pubkey = identity.pubkey;
-      void import('../../../studio/hosted-client')
+      void import('@soytec/service-contracts/studio/hosted-client')
         .then(({ hostedStudioClient }) => {
           if (!live) return;
           const hosted = hostedStudioClient(window.location.origin, {

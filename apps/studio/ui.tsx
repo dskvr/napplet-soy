@@ -19,8 +19,8 @@ import {
   Square,
   X,
 } from 'lucide-react';
-import type { StudioState } from './types';
-import { working } from './types';
+import type { StudioState } from '@soytec/service-contracts/studio/types';
+import { working } from '@soytec/service-contracts/studio/types';
 import { ProposalDialog } from './proposal-ui';
 import { ProposalEntry } from './proposal-entry';
 import { MergePanel } from './merge-ui';

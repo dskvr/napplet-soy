@@ -1,6 +1,6 @@
 import type { CountService, CountState } from 'applesauce-loaders/loaders';
 import { Observable, Subscription } from 'rxjs';
-import type { PublicNapplet } from '../../../../packages/backend/src/public-model';
+import type { PublicNapplet } from '@soytec/service-contracts/public-model';
 import { countTarget, likesMetric } from '../../../../packages/client/src/social-counts';
 import type { CountAvailability } from './social-counts';
 

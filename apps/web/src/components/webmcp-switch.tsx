@@ -3,7 +3,7 @@ import {
   webmcpEnabled,
   setWebmcpEnabled,
   subscribeWebmcp,
-} from '../../../../packages/runtime/src/webmcp/preference';
+} from '@soytec/runtime/webmcp/preference';
 export function WebmcpSwitch() {
   const enabled = useSyncExternalStore(subscribeWebmcp, webmcpEnabled, () => true);
   return (

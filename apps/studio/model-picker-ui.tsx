@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, RefreshCw, Settings2 } from 'lucide-react';
-import type { ConnectionState, ModelCatalogue, ModelCatalogueInput } from './connections-model';
+import type { ConnectionState, ModelCatalogue, ModelCatalogueInput } from '@soytec/service-contracts/studio/connections-model';
 
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
 

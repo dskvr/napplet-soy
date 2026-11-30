@@ -1,7 +1,7 @@
 import { useLocation, useNavigate, Link } from '@tanstack/react-router';
 import { ChevronDown, Search, Sparkles, Terminal, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { discoveryTarget } from '../../../../packages/protocol/src/discovery';
+import { discoveryTarget } from '@soytec/protocol/discovery';
 import { StudioLink } from './studio-link';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 

@@ -1,27 +1,10 @@
-import { afterEach, expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { expect, test } from 'bun:test';
 import { finalizeEvent, generateSecretKey, getPublicKey } from 'nostr-tools';
-import { publicNapplet } from '../../backend/src/public-model';
-import { IndexStore } from '../../backend/src/index-store';
-import { indexStore } from '../../backend/src/indexed-catalog';
-import { communityEntries } from '../../backend/src/public-catalog';
+import { publicNapplet } from '@soytec/service-contracts/public-model';
 import { seedCatalog, availableCatalog } from '../../../apps/web/src/lib/protocol-catalog';
-import type { SignedEvent } from '../../protocol/src';
-import { socialScope } from '../../protocol/src/social';
+import type { SignedEvent } from '@soytec/protocol';
+import { socialScope } from '@soytec/protocol/social';
 
-const original = process.env.SPACE_INDEX_DIR;
-let directory = '',
-  store: IndexStore | undefined;
-afterEach(async () => {
-  if (original === undefined) delete process.env.SPACE_INDEX_DIR;
-  else process.env.SPACE_INDEX_DIR = original;
-  indexStore();
-  store?.close();
-  store = undefined;
-  if (directory) await rm(directory, { recursive: true, force: true });
-});
 async function publications() {
   const secret = generateSecretKey(),
     pubkey = getPublicKey(secret);
@@ -90,18 +73,6 @@ test('fresh browser discovery groups historical snapshots using verified author 
       .map((n) => n.revisionId),
   ).toEqual([f.current.id]);
   for (const snapshot of f.snapshots) expect(socialScope(snapshot).key).toBe(snapshot.id);
-});
-
-test('server gallery groups historical snapshots even if the index missed their old named revisions', async () => {
-  const f = await publications();
-  directory = await mkdtemp(join(tmpdir(), 'soy-presentation-grouping-'));
-  process.env.SPACE_INDEX_DIR = directory;
-  store = new IndexStore(directory, true);
-  for (const entry of f.entries) {
-    store.admit(entry.manifest);
-    store.project(entry.revisionId, entry, 0, 0);
-  }
-  expect((await communityEntries()).map((n) => n.revisionId)).toEqual([f.current.id]);
 });
 
 test('independent snapshots, foreign descriptors and forged or ambiguous latest references remain discoverable', async () => {

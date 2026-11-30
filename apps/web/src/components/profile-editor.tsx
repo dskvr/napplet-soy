@@ -1,6 +1,6 @@
 import { readProfile } from '@/lib/protocol-catalog';
 import { protocolClient } from '@/lib/network';
-import { profileView } from '../../../../packages/protocol/src/profile';
+import { profileView } from '@soytec/protocol/profile';
 import { useState } from 'react';
 import { useRouter } from '@tanstack/react-router';
 import { Pencil, Save } from 'lucide-react';
@@ -14,8 +14,8 @@ import {
   mergeProfile,
   type ProfileFields,
   type ProfileView,
-} from '../../../../packages/protocol/src/profile';
-import type { SignedEvent } from '../../../../packages/protocol/src';
+} from '@soytec/protocol/profile';
+import type { SignedEvent } from '@soytec/protocol';
 type Base = { event: SignedEvent | null; relays: string[] };
 const fields: [keyof ProfileFields, string, string][] = [
   ['display_name', 'Display name', 'What people call you'],

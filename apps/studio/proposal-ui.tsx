@@ -1,8 +1,8 @@
-import { presentShellDialog } from '../../packages/runtime/src/shell-ui';
+import { presentShellDialog } from '@soytec/runtime/shell-ui';
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { nip19 } from 'nostr-tools';
-import type { Project } from './types';
+import type { Project } from '@soytec/service-contracts/studio/types';
 import type { usePublicationSigner } from './publication-ui';
 import { ProposalProgressPanel } from './proposal-progress-ui';
 
@@ -106,7 +106,7 @@ export function ProposalDialog({
             <button onClick={() => void call(() => api(`projects/${p.id}/stop`, {}))}>Stop</button>
           </p>
         )}
-        {result && (
+        {result && typeof result.proposal === 'string' && (
           <div className="publication-success">
             <p>
               Proposal submitted. <a href={`/proposals/${result.proposal}`}>Open proposal review</a>
@@ -117,7 +117,7 @@ export function ProposalDialog({
                 Open proposal in a Nostr client
               </a>
             </p>
-            <p className="pubkey">Source: {result.head}</p>
+            {typeof result.head === 'string' && <p className="pubkey">Source: {result.head}</p>}
           </div>
         )}
         <form

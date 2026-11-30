@@ -7,8 +7,8 @@ import {
   serverFipsDashboardSnapshot,
   subscribeFipsDashboard,
   type FipsDashboardSession,
-} from '../../../../packages/runtime/src/fips/dashboard';
-import { fipsEnabled, onFipsPolicyChange } from '../../../../packages/runtime/src/fips/policy';
+} from '@soytec/runtime/fips/dashboard';
+import { fipsEnabled, onFipsPolicyChange } from '@soytec/runtime/fips/policy';
 
 export function fipsConnectionStatus(sessions: FipsDashboardSession[], enabled = true) {
   if (!enabled) return { label: 'Blocked', tone: 'muted' };

@@ -1,9 +1,9 @@
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { sha256 } from '@noble/hashes/sha2.js';
-import { inspectInvoice } from '../../protocol/src/invoice';
-import { verifiedEvent, type SignedEvent } from '../../protocol/src';
-import { eventScope, socialScope, oneTag } from '../../protocol/src/social';
-import { resourceUrl } from './bytes';
+import { inspectInvoice } from '@soytec/protocol/invoice';
+import { verifiedEvent, type SignedEvent } from '@soytec/protocol';
+import { eventScope, socialScope, oneTag } from '@soytec/protocol/social';
+import { resourceUrl } from '@soytec/runtime/bytes';
 import {
   checkZapPayment,
   validPaymentPreimage,
@@ -11,7 +11,7 @@ import {
   verifiedZapReceipt,
   type ZapInvoice,
   type ZapEndpoint,
-} from './zaps';
+} from '@soytec/service-contracts/zaps';
 import type { ZapTotalsStore, ZapStorage } from './zap-totals';
 
 const KEY = 'napplet:zap-invoices:v1';

@@ -3,7 +3,7 @@ import {
   diagnose,
   redactDiagnostic,
   type Diagnostic,
-} from '../../../packages/diagnostics/src';
+} from '@soytec/protocol/diagnostics';
 import { gitLimits, gitPath } from '../browser-git-contract';
 import type { BrowserCompiledArtifact } from './compiler';
 import {

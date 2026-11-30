@@ -3,7 +3,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ActivityPanel } from './activity-ui';
 import { recordWorkshop, workshopEntries, workshopTail } from './workshop';
-import type { Project } from './types';
+import type { Project } from '@soytec/service-contracts/studio/types';
 
 function project(): Project {
   return {

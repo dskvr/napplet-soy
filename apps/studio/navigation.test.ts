@@ -8,7 +8,7 @@ import {
   validSource,
 } from './navigation';
 import { matchesFilter, visibleProjects } from './dashboard-model';
-import type { Project } from './types';
+import type { Project } from '@soytec/service-contracts/studio/types';
 
 test('shell links preserve an exact remix revision without granting an automatic action', () => {
   const source = 'https://napplet.soy/r/' + 'a'.repeat(64);

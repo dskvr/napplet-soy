@@ -23,17 +23,17 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import type { GallerySearch } from '../../../../packages/protocol/src';
+import type { GallerySearch } from '@soytec/protocol';
 import { PlayingNow } from './playing-now';
-import { isGame, matchesGallery } from '../../../../packages/protocol/src/topics';
-import { socialScope } from '../../../../packages/protocol/src/social';
+import { isGame, matchesGallery } from '@soytec/protocol/topics';
+import { socialScope } from '@soytec/protocol/social';
 import {
   hasPublicPreview,
   publicDetailPath,
   publicPoster,
   publicPreviewVideo,
   type PublicNapplet,
-} from '../../../../packages/backend/src/public-model';
+} from '@soytec/service-contracts/public-model';
 import type { GalleryZapData } from '../../../../packages/client/src/gallery-social';
 import type { getBrowseGallery } from '@/lib/catalog.functions';
 import {

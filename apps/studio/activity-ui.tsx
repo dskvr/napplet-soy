@@ -1,8 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Brain, ChevronDown, Terminal } from 'lucide-react';
 import { workshopEntries, workshopTail } from './workshop';
-import type { Project } from './types';
-import { reasoningLimits, working } from './types';
+import type { Project } from '@soytec/service-contracts/studio/types';
+import { reasoningLimits, working } from '@soytec/service-contracts/studio/types';
 
 // Deliberately small Markdown subset: React text escaping, no HTML or executable URLs.
 function inline(text: string): React.ReactNode[] {

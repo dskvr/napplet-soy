@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MergePanel } from './merge-ui';
-import type { Project } from './types';
+import type { Project } from '@soytec/service-contracts/studio/types';
 
 test('merge feedback stays active through signing and delivery, then stops on success or failure', () => {
   const project = {

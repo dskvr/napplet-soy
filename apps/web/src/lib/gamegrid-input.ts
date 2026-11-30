@@ -1,4 +1,4 @@
-import type { Controller, ControllerFrame } from '../../../../packages/input/src/gamepad';
+import type { Controller, ControllerFrame } from '@soytec/runtime/input/gamepad';
 
 export type GridAction =
   | 'left'

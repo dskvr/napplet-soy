@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test';
-import { checkZapPayment, validPaymentPreimage, type ZapInvoice } from './zaps';
-import { sha256 } from '../../protocol/src';
+import { checkZapPayment, validPaymentPreimage, type ZapInvoice } from '@soytec/service-contracts/zaps';
+import { sha256 } from '@soytec/protocol';
 
 test('payment status binds settled provider responses and wallet preimages to the exact invoice', async () => {
   const preimage = '07'.repeat(32);

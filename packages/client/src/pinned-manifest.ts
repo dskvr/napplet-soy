@@ -1,5 +1,5 @@
-import { validateManifest } from '../../protocol/src/manifest';
-import { readBytes } from './bytes';
+import { validateManifest } from '@soytec/protocol/manifest';
+import { readBytes } from '@soytec/runtime/bytes';
 
 /** An index is only an accelerator for a requested signed revision, never its authority. */
 export async function indexedPinnedManifest(id: string, request: typeof fetch = fetch) {

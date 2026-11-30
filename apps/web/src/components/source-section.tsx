@@ -1,5 +1,5 @@
 import { Proposals } from './proposals';
-import type { SignedEvent } from '../../../../packages/protocol/src';
+import type { SignedEvent } from '@soytec/protocol';
 import { Link } from '@tanstack/react-router';
 import { Code2, Terminal } from 'lucide-react';
 import { Button } from './ui/button';

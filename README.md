@@ -38,8 +38,8 @@ soyli dev
 macOS or Linux, with Git installed. No separate Bun or Node installation required.
 Follow the installer's PATH instruction if prompted, then open the preview URL it
 prints. See [requirements and troubleshooting](docs/CLI.md#requirements-and-storage).
-On Linux with Nix, `nix run github:soytec/napplet-soy -- new my-napplet` works
-too, and NixOS has a module; see [soyLI with Nix](docs/NIX.md).
+On Linux with Nix, `nix run github:soytec/soyli -- new my-napplet` works
+too (`github:soytec/napplet-soy` forwards to it for compatibility), and NixOS has a module; see [soyLI with Nix](docs/NIX.md).
 
 Open the project with your coding agent and describe what you want. For example:
 
@@ -65,7 +65,7 @@ propose or push.
 
 After installation, `soyli doctor` checks for a newer release and `soyli update`
 installs it. Older CLIs without `update` can use the installer on the
-[latest GitHub release](https://github.com/soytec/napplet-soy/releases/latest).
+[latest GitHub release](https://github.com/soytec/soyli/releases/latest).
 [Release and update details](docs/CLI-RELEASES.md). Nix installations update through
 their flake input instead.
 
@@ -186,82 +186,57 @@ confirmation and per-service results. Independent copies cannot be recalled.
 
 ## Work on the platform
 
-Want to improve napplet.soy itself? This repository is the shell, soyLI and the
-supporting services. Bug reports, docs, fixes and new ideas are welcome.
-Making a napplet does **not** require checking out this repository.
+Want to improve napplet.soy itself? The platform is split into three repositories:
 
-The shell and Studio share their color, font-family and layout tokens in
-[`packages/runtime/src/appearance.css`](packages/runtime/src/appearance.css).
-Web font files are loaded in `apps/web/src/styles.css`; component layouts stay
-with their components. These styles do not constrain napplet artwork.
+- **`soytec/napplet-soy` (this repository):** Stateless `napplet.soy` web shell, NIP-5D player, zero-server Browser Studio, and browser wallet/identity/client packages consuming `@soytec/protocol`, `@soytec/runtime`, and `@soytec/service-contracts`.
+- **[`soytec/soyli`](https://github.com/soytec/soyli):** The standalone `soyli` creator CLI, Nix flake, and `@soytec/{protocol,runtime,creator}` packages.
+- **[`soytec/napplet-services`](https://github.com/soytec/napplet-services):** Hosted Studio, Catalog/Site API (including the private loopback `/internal/ssr/*` API), OG/previews, indexer, Blossom, relay, GRASP, public CVM, and `@soytec/service-contracts`.
+
+Bug reports, docs, fixes and new ideas are welcome. Making a napplet does **not**
+require checking out these repositories.
+
+The shell and Studio share their color, font-family and layout tokens via
+`@soytec/runtime/appearance.css`. Web font files are loaded in
+`apps/web/src/styles.css`; component layouts stay with their components. These
+styles do not constrain napplet artwork.
 
 <details>
 <summary><strong>Local development and verification</strong></summary>
 
-For just the website with hot reload:
-
-```sh
-bun install --frozen-lockfile
-bun run dev:site
-```
-
-Open [127.0.0.1:3000](http://127.0.0.1:3000). This starts only the web dev server;
-it does not start PM2 or the local relay, Blossom, GRASP and backend services.
-
-The platform toolchain needs Bun **1.3.11**, Node **18+** for PM2, Git, Go, Rust
-**1.97.1** and a C compiler. The relay tooling selects Go **1.25.0** automatically.
-Linux also needs `pkg-config` and OpenSSL development headers.
+This repository runs as a stateless Bun + TanStack Start web consumer that reads
+SSR catalog/policy data from `SPACE_CATALOG_URL` (default `http://127.0.0.1:19350`,
+served by `services/catalog-api` in `soytec/napplet-services`):
 
 ```sh
 bun install --frozen-lockfile
 bun run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The local relay, Blossom, GRASP and
-backend services start with the dev stack. Local examples are test fixtures;
-they are not automatically published or featured on the public site.
-
-For a playable shared-world example, run `bun run demo:minicraft` and open
-[localhost:4180](http://127.0.0.1:4180). This separate local demo exercises the
-experimental dynamic backend; see the [MiniCraft guide](packages/dynamic-backends/demo/README.md).
+Open [127.0.0.1:3000](http://127.0.0.1:3000). To build and start the production
+stateless server locally:
 
 ```sh
-bun run dev publicdev      # browse public publications in development
-bun run check
+bun run typecheck
 bun run build
-bun run test:browser       # with the web server running
+bun run test
+SPACE_CATALOG_URL=http://127.0.0.1:19350 bun run start
 ```
 
-Service changes also have focused `test:relay`, `test:blossom`, `test:grasp`,
-`test:identity` and `test:publish` suites. Browser checks require the Playwright
-browser; see the guides below for setup and toolchain details.
-
-[Local development](docs/LOCAL-DEVELOPMENT.md) ·
-[Hosted Studio (BYOK)](docs/STUDIO-HOSTING.md) ·
-[Local creation studio](docs/QUICK-VIBE.md) ·
-[Public discovery in development](docs/PUBLIC-DEVELOPMENT.md) ·
 [Web architecture](docs/WEB-ARCHITECTURE.md) ·
-[CLI builds and releases](docs/CLI.md#building-and-releasing)
+[Hosted Studio (BYOK)](docs/STUDIO-HOSTING.md) ·
+[Protocol access](docs/PROTOCOL-ACCESS.md)
 
 </details>
 
 <details>
 <summary><strong>Self-hosting and deployment</strong></summary>
 
-Point the site, relay, Blossom and Git hostnames at a Debian/Ubuntu VPS with SSH
-access and ports 80/443 available, then run:
-
-```sh
-bun run deploy --host root@your-vps --domain napplet.example
-```
-
-The deployment uses Caddy for HTTPS and PM2/systemd for services. It builds and
-checks a candidate release before activation. Use `--shared-caddy` when sharing
-an existing Caddy installation with other sites.
+The stateless web process is configured via `infra/ecosystem.config.cjs`
+(`SPACE_CATALOG_URL`, `HOST`, `PORT`) behind Caddy alongside the backend services
+in [`soytec/napplet-services`](https://github.com/soytec/napplet-services).
 
 [Deployment and shipped-release evidence](docs/DEPLOYMENT.md) ·
-[Backups and restoration](docs/RECOVERY.md) ·
-[Relay](docs/RELAY.md) · [Blossom](docs/BLOSSOM.md) · [GRASP](docs/GRASP.md)
+[Backups and restoration](docs/RECOVERY.md)
 
 </details>
 

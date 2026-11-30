@@ -1,6 +1,6 @@
 import { DiscoveryBackLink } from './discovery-navigation';
 import { SaveButton } from './saved-napplets';
-import { manifestArchetypes } from '../../../../packages/protocol/src/manifest';
+import { manifestArchetypes } from '@soytec/protocol/manifest';
 import { SourceSection } from './source-section';
 import { LinkedAssets } from './linked-assets';
 import { CreatorLink } from './creator-link';
@@ -11,12 +11,12 @@ import { useEventStore } from 'applesauce-react/hooks';
 import { Button } from './ui/button';
 import { Player } from './player';
 import { ArchetypeLinks, TopicTags } from './topic-tags';
-import type { Napplet } from '../../../../packages/backend/src/catalog';
+import type { Napplet } from '@soytec/service-contracts/catalog';
 import { NameButton } from './name-button';
 import { NappletSocial } from './social-panel';
 import { RemixButton } from './remix-button';
 import { usePlayRoute } from '@/lib/use-play-route';
-import { publicDetailPath } from '../../../../packages/backend/src/public-model';
+import { publicDetailPath } from '@soytec/service-contracts/public-model';
 
 export function Detail({ napplet, pinned = false }: { napplet: Napplet; pinned?: boolean }) {
   const play = usePlayRoute();

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { createGamepadInput } from '../../../../packages/input/src/gamepad';
-import { activeShellDialog } from '../../../../packages/runtime/src/shell-ui';
+import { createGamepadInput } from '@soytec/runtime/input/gamepad';
+import { activeShellDialog } from '@soytec/runtime/shell-ui';
 import {
   createGridInput,
   gridBindings,

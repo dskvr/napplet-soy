@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { sha256 } from '../../protocol/src';
+import { sha256 } from '@soytec/protocol';
 import { manifestVideoBlob } from './manifest-video';
 
 test('browser-only direct clips verify bytes before returning a blob and try only declared safe origins', async () => {

@@ -8,7 +8,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router';
-import { verifiedEvent } from '../../../../packages/protocol/src';
+import { verifiedEvent } from '@soytec/protocol';
 import {
   BrowserLlmKeyStore,
   resolveBrowserStudioSigner,

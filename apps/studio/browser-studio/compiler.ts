@@ -1,6 +1,6 @@
-import { DiagnosticError } from '../../../packages/diagnostics/src';
-import { sha256 } from '../../../packages/protocol/src/artifact';
-import { verifiedDocument } from '../../../packages/runtime/src';
+import { DiagnosticError } from '@soytec/protocol/diagnostics';
+import { sha256 } from '@soytec/protocol/artifact';
+import { verifiedDocument } from '@soytec/runtime';
 import {
   browserBuildLimits as limits,
   type BrowserBuildInput,

@@ -1,7 +1,0 @@
-{
-  "name": "@soytec/fips-resource-client",
-  "version": "0.1.0-experimental.1",
-  "private": true,
-  "type": "module",
-  "exports": "./src/index.ts"
-}

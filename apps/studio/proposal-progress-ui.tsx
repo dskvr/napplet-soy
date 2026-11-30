@@ -1,6 +1,6 @@
 import React from 'react';
 import { Check, LoaderCircle } from 'lucide-react';
-import type { Project } from './types';
+import type { Project } from '@soytec/service-contracts/studio/types';
 import { proposalSteps } from './proposal-progress';
 
 export function ProposalProgressPanel({ project, signing }: { project: Project; signing: string }) {

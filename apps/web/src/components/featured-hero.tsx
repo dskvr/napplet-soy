@@ -1,5 +1,5 @@
 import { useDiscoveryLink } from './discovery-navigation';
-import { isGame } from '../../../../packages/protocol/src/topics';
+import { isGame } from '@soytec/protocol/topics';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -8,7 +8,7 @@ import {
   publicPoster,
   publicPreviewVideo,
   type PublicNapplet,
-} from '../../../../packages/backend/src/public-model';
+} from '@soytec/service-contracts/public-model';
 import { getFeaturedGallery } from '@/lib/catalog.functions';
 import { Button } from './ui/button';
 import { PreviewCover } from './preview-cover';

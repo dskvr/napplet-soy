@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Project } from './types';
+import type { Project } from '@soytec/service-contracts/studio/types';
 
 export function ProposalEntry({
   project,

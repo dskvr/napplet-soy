@@ -3,9 +3,9 @@ import { markFromCache } from 'applesauce-core/helpers';
 import { RelayPool } from 'applesauce-relay';
 import { matchFilters, type Filter } from 'nostr-tools';
 import { Observable, Subject, shareReplay, take, takeUntil, takeWhile, timer } from 'rxjs';
-import { verifiedEvent, verifySignature, type SignedEvent } from '../../protocol/src';
-import { readRelayUrl } from '../../nostr/src/relay-policy';
-import { redactDiagnostic } from '../../diagnostics/src';
+import { verifiedEvent, verifySignature, type SignedEvent } from '@soytec/protocol';
+import { readRelayUrl } from '@soytec/runtime/nostr/relay-policy';
+import { redactDiagnostic } from '@soytec/protocol/diagnostics';
 
 /** A browser-owned, signer-free store; all wire events are verified before ingestion. */
 export class ProtocolClient {

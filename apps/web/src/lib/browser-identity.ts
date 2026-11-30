@@ -17,7 +17,7 @@ import {
   type RemoteCredential,
   type SignerOptions,
 } from '../../../../packages/identity/src/signer';
-import { verifiedEvent, type SignedEvent } from '../../../../packages/protocol/src';
+import { verifiedEvent, type SignedEvent } from '@soytec/protocol';
 import { browserConnectionName } from './connection-name';
 
 type Template = Pick<SignedEvent, 'kind' | 'created_at' | 'tags' | 'content'>;

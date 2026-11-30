@@ -3,8 +3,8 @@ import { GitPullRequest, Play, Copy, RefreshCw, Terminal, Zap } from 'lucide-rea
 import { Button } from './ui/button';
 import { Player } from './player';
 import { network, protocolClient, manifestAllowed } from '@/lib/network';
-import { downloadBytes } from '../../../../packages/client/src/bytes';
-import { publicNapplet, type PublicNapplet } from '../../../../packages/backend/src/public-model';
+import { downloadBytes } from '@soytec/runtime/bytes';
+import { publicNapplet, type PublicNapplet } from '@soytec/service-contracts/public-model';
 import {
   observeRepository,
   observeProposals,
@@ -13,8 +13,8 @@ import {
   proposalId,
   type Proposal,
   type Repository,
-} from '../../../../packages/collaboration/src/protocol';
-import type { SignedEvent } from '../../../../packages/protocol/src';
+} from '../../../../packages/client/src/collaboration';
+import type { SignedEvent } from '@soytec/protocol';
 import { switchMap, Subscription } from 'rxjs';
 import { useNostr } from './nostr-provider';
 import { useStudio } from './studio-provider';
@@ -22,7 +22,7 @@ import { useNavigate, useLocation } from '@tanstack/react-router';
 import { CreatorLink } from './creator-link';
 import { ContributionGraph } from './contribution-graph';
 import { ZapButton } from './zap-button';
-import { socialScope } from '../../../../packages/protocol/src/social';
+import { socialScope } from '@soytec/protocol/social';
 import { retainedLifecycleHistory } from '@/lib/lifecycle';
 
 export function Proposals({ manifest, reference }: { manifest?: SignedEvent; reference?: string }) {

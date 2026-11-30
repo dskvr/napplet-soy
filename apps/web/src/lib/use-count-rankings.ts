@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PublicNapplet } from '../../../../packages/backend/src/public-model';
+import type { PublicNapplet } from '@soytec/service-contracts/public-model';
 import { observeCountRankings, type CountRankings, type RankingValues } from './count-rankings';
 import { retrySocialCounts, socialCountAvailability, socialCounts } from './social-counts';
 

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { BehaviorSubject } from 'rxjs';
 import type { CountService, CountState } from 'applesauce-loaders/loaders';
-import type { PublicNapplet } from '../../backend/src/public-model';
-import fixtures from '../../backend/data/catalog.json';
+import type { PublicNapplet } from '@soytec/service-contracts/public-model';
+import fixtures from './fixtures/catalog.json';
 import {
   observeCountRankings,
   rankingNotice,

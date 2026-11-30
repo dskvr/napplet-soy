@@ -1,5 +1,5 @@
-import { publicRelayUrl } from '../../nostr/src/relay-policy';
-import defaults from '../../nostr/discovery-relays.json';
+import { publicRelayUrl } from '@soytec/runtime/nostr/relay-policy';
+import defaults from '@soytec/runtime/nostr/discovery-relays.json';
 
 /** Wallet traffic is independent of the shell's local-only development network.
  * These are bootstrap destinations; an existing wallet keeps its chosen relays. */

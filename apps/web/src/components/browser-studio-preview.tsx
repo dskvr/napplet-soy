@@ -1,22 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Expand, Minimize, RotateCcw } from 'lucide-react';
-import { PLAYER_ALLOW, PLAYER_SANDBOX } from '../../../../packages/runtime/src';
-import { shellTheme } from '../../../../packages/runtime/src/appearance';
-import type { NappletConfig } from '../../../../packages/runtime/src/config-session';
-import { fileDownloads } from '../../../../packages/runtime/src/file-downloads';
-import { FilePicker } from '../../../../packages/runtime/src/file-picker';
-import type { ExportFile } from '../../../../packages/runtime/src/filesystem';
+import { PLAYER_ALLOW, PLAYER_SANDBOX } from '@soytec/runtime';
+import { shellTheme } from '@soytec/runtime/appearance';
+import type { NappletConfig } from '@soytec/runtime/config-session';
+import { fileDownloads } from '@soytec/runtime/file-downloads';
+import { FilePicker } from '@soytec/runtime/components/file-picker';
+import type { ExportFile } from '@soytec/runtime/filesystem';
 import {
   attachNappletHost,
   revocationMessage,
   type HostPrompt,
-} from '../../../../packages/runtime/src/host';
-import { MediaControls } from '../../../../packages/runtime/src/media-controls';
-import type { NappletMedia } from '../../../../packages/runtime/src/media-session';
-import { SettingsControl } from '../../../../packages/runtime/src/settings-panel';
-import { presentShellDialog } from '../../../../packages/runtime/src/shell-ui';
-import { AgentToolsControl } from '../../../../packages/runtime/src/webmcp/control';
-import type { NappletTools } from '../../../../packages/runtime/src/webmcp/session';
+} from '@soytec/runtime/host';
+import { MediaControls } from '@soytec/runtime/components/media-controls';
+import type { NappletMedia } from '@soytec/runtime/media-session';
+import { SettingsControl } from '@soytec/runtime/components/settings-panel';
+import { presentShellDialog } from '@soytec/runtime/shell-ui';
+import { AgentToolsControl } from '@soytec/runtime/webmcp/control';
+import type { NappletTools } from '@soytec/runtime/webmcp/session';
 import type { BrowserStudioPreviewProps } from '../../../studio/browser-studio';
 import { browserIdentity } from '../lib/browser-identity';
 import { cvmWalletPayments } from '../lib/cvm-wallet-payments';

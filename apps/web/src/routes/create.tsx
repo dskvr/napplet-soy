@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { WandSparkles, ArrowUpRight } from 'lucide-react';
 import { StarterCommand } from '@/components/starter-command';
-import release from '../../../cli/distribution/version.json';
+import release from '@/lib/soyli-release.json';
 import { creatorSearch } from '@/lib/creator-search';
 import { SoyliIdentity } from '@/components/soyli-intro';
 import { siteHead } from '@/lib/site-head';
@@ -211,7 +211,7 @@ function Create() {
         <p className="command-note">
           Run <code>soyli update</code> to install the latest stable GitHub release. Older versions
           without this command can rerun the installer from the{' '}
-          <a href="https://github.com/soytec/napplet-soy/releases/latest">latest release</a>.
+          <a href={`https://github.com/${release.repository}/releases/latest`}>latest release</a>.
           Your identities, backups and project state stay in place; the old napplet-space command
           remains a compatibility alias. Restart running preview sessions, then run{' '}
           <code>soyli skills update</code> in each project to refresh its coding guidance.
@@ -227,13 +227,13 @@ function Create() {
           {(['darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64'] as const).map((platform) => (
             <li key={platform}>
               <a
-                href={`https://github.com/soytec/napplet-soy/releases/download/soyli-v${release.version}/soyli-${platform}.tar.gz`}
+                href={`https://github.com/${release.repository}/releases/download/soyli-v${release.version}/soyli-${platform}.tar.gz`}
               >
                 {platform.replace('darwin', 'macOS')}
               </a>
               {' · '}
               <a
-                href={`https://github.com/soytec/napplet-soy/releases/download/soyli-v${release.version}/soyli-${platform}.tar.gz.sha256`}
+                href={`https://github.com/${release.repository}/releases/download/soyli-v${release.version}/soyli-${platform}.tar.gz.sha256`}
               >
                 SHA-256
               </a>

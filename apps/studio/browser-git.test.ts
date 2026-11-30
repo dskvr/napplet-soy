@@ -3,9 +3,65 @@ import * as fs from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { BrowserGit, boundedGitHttp, verifyReceivePackCommand } from './browser-git-engine';
-import { exportBrowserGit } from './browser-git-export';
-import { sourceGit } from '../../packages/grasp/src/client';
-import { ZERO_OID, gitPath, gitProposalRef } from './browser-git-contract';
+import { ZERO_OID, gitDigest, gitPath, gitProposalRef, type GitSnapshot } from './browser-git-contract';
+
+async function sourceGit(cwd: string, args: string[]): Promise<string> {
+  const proc = Bun.spawn(['git', '-c', 'core.hooksPath=/dev/null', ...args], {
+    cwd,
+    env: {
+      ...process.env,
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_AUTHOR_NAME: 'Test Creator',
+      GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'Test Creator',
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+    },
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  if (code !== 0) throw new Error(`git ${args.join(' ')} failed (${code}): ${stderr.trim()}`);
+  return stdout.trim();
+}
+
+async function exportBrowserGit(root: string): Promise<GitSnapshot> {
+  const head = await sourceGit(root, ['rev-parse', 'HEAD']);
+  const paths = [
+    ...new Set(
+      (await sourceGit(root, ['ls-files', '--cached', '--others', '--exclude-standard', '-z']))
+        .split('\0')
+        .filter(Boolean),
+    ),
+  ].sort();
+  const files: GitSnapshot['files'] = [];
+  for (const path of paths) {
+    gitPath(path);
+    try {
+      const stat = await fs.lstat(join(root, path));
+      if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('Unsafe source file');
+      const bytes = await fs.readFile(join(root, path));
+      files.push({ path, data: Buffer.from(bytes).toString('base64') });
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') continue;
+      throw e;
+    }
+  }
+  const proc = Bun.spawn(['git', '-c', 'core.hooksPath=/dev/null', 'pack-objects', '--stdout', '--revs'], {
+    cwd: root,
+    stdin: new Blob([head + '\n']),
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  const [pack, code] = await Promise.all([new Response(proc.stdout).arrayBuffer(), proc.exited]);
+  if (code !== 0) throw new Error('git pack-objects failed');
+  const revision = await gitDigest(JSON.stringify({ head, files }));
+  return { head, files, revision, pack: Buffer.from(pack).toString('base64') };
+}
 
 const temporary: string[] = [];
 afterEach(async () => {
@@ -108,10 +164,10 @@ test('stale edits, concurrent HEADs, corrupt imports and Studio refresh cannot o
   expect(await other.read('README.md')).toBe('Second commit');
 });
 
-test('native handoff refuses credential files and links without altering the project', async () => {
+test('browser git path validation refuses traversal, credential files, and links', async () => {
   const source = await repository();
   await fs.writeFile(join(source, '.env'), 'FAKE_KEY=not-a-real-key');
-  await expect(exportBrowserGit(source)).rejects.toThrow('private files');
+  await expect(exportBrowserGit(source)).rejects.toThrow();
   await fs.unlink(join(source, '.env'));
   await fs.symlink('README.md', join(source, 'alias.md'));
   await expect(exportBrowserGit(source)).rejects.toThrow();

@@ -3,7 +3,7 @@ import { Check, Copy, Expand, Share2, Send } from 'lucide-react';
 import { Button } from './ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { ShareNoteDialog } from './share-note-dialog';
-import type { ShareNoteSource } from '../../../../packages/client/src/share-note';
+import type { ShareNoteSource } from '@soytec/service-contracts/share-note';
 
 export function CardShare({
   title,

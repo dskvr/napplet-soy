@@ -1,6 +1,6 @@
 import { walletErrorMessage } from '../../../../packages/wallet/src/errors';
-import type { InvoicePaymentBackend } from '../../../../packages/runtime/src/invoice-payment-session';
-import { chooseCapability } from '../../../../packages/runtime/src/capability-dialog';
+import type { InvoicePaymentBackend } from '@soytec/runtime/invoice-payment-session';
+import { chooseCapability } from '@soytec/runtime/capability-dialog';
 import type { WalletRuntime } from './wallet-runtime';
 import type { WalletTransaction } from '../../../../packages/wallet/src/types';
 import { watchWalletAvailability } from './wallet-preference';

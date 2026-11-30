@@ -1,4 +1,4 @@
-import type { Repository } from '../../../packages/collaboration/src/protocol';
+import type { Repository } from '../../../packages/client/src/collaboration';
 import { BrowserGitClient } from '../browser-git-client';
 import {
   gitDigest,

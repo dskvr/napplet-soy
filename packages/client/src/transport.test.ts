@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { finalizeEvent, matchFilters } from 'nostr-tools';
 import { ProtocolClient } from './nostr';
-import { blossomBytes, readBytes, resourceUrl } from './bytes';
-import { sha256 } from '../../protocol/src';
+import { blossomBytes, readBytes, resourceUrl } from '@soytec/runtime/bytes';
+import { sha256 } from '@soytec/protocol';
 const key = new Uint8Array(32).fill(7); // Public fixture only.
 const sign = (kind: number, content = '', created_at = Math.floor(Date.now() / 1000)) =>
   finalizeEvent({ kind, tags: [], content, created_at }, key);

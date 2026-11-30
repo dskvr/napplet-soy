@@ -1,12 +1,12 @@
-import { buildGenealogy, hasAncestry } from '../../../../packages/client/src/genealogy';
+import { buildGenealogy, hasAncestry } from '@soytec/service-contracts/genealogy';
 import { findManifest } from '@/lib/protocol-catalog';
 import { manifestAllowed, blocked } from '@/lib/network';
 import { useEffect, useState } from 'react';
 import { GitFork, ArrowUpRight } from 'lucide-react';
 import { Button } from './ui/button';
 import { CreatorLink } from './creator-link';
-import type { SignedEvent } from '../../../../packages/protocol/src';
-import type { Genealogy as Tree } from '../../../../packages/backend/src/genealogy';
+import type { SignedEvent } from '@soytec/protocol';
+import type { Genealogy as Tree } from '@soytec/service-contracts/genealogy';
 export function Genealogy({ manifest }: { manifest: SignedEvent }) {
   const hasParents = hasAncestry(manifest);
   const [tree, setTree] = useState<Tree | null>(null),
