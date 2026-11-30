@@ -1,6 +1,6 @@
 import { isFromCache, persistEventsToCache } from 'applesauce-core/helpers';
 import { NostrIDB, openDB } from 'nostr-idb';
-import { verifiedEvent } from '../../../../packages/protocol/src';
+import { verifiedEvent } from '@soytec/protocol';
 import type { ProtocolClient } from '../../../../packages/client/src/nostr';
 
 /** Browser-only persistence for public, signed events in the Applesauce store. */

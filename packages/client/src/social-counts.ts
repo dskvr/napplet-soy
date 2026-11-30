@@ -1,6 +1,6 @@
 import type { CountMetric, CountTarget } from 'applesauce-loaders/loaders';
-import type { SignedEvent } from '../../protocol/src';
-import { socialScope } from '../../protocol/src/social';
+import type { SignedEvent } from '@soytec/protocol';
+import { socialScope } from '@soytec/protocol/social';
 
 /** Raw NIP-45 like total: kind-7 reactions bound to the napplet's address, or its pinned ID. */
 export const likesMetric: CountMetric = {

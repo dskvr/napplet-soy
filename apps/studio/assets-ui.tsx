@@ -1,7 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
-import type { ManagedAsset } from '../../packages/assets/src';
-import type { Project } from './types';
+type ManagedAsset = {
+  id: string;
+  mime: string;
+  bytes: number;
+  storage: 'embedded' | 'external';
+  license: string;
+  source?: string;
+};
+import type { Project } from '@soytec/service-contracts/studio/types';
 import type { StudioClient } from './local-client';
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
 export function AssetsPanel({

@@ -9,14 +9,14 @@ import {
 } from '@tanstack/react-router';
 import { ArrowDown, ArrowUpRight, Eye, Shuffle, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { gallerySearchSchema, type GallerySearch } from '../../../../packages/protocol/src';
+import { gallerySearchSchema, type GallerySearch } from '@soytec/protocol';
 import { SavedLink } from '@/components/saved-napplets';
 import { getBrowseGallery } from '@/lib/catalog.functions';
 import { NappletCard } from '@/components/napplet-card';
 import { GallerySocialProvider, SocialRankings } from '@/components/gallery-social';
 import { useNostr } from '@/components/nostr-provider';
 import { Button } from '@/components/ui/button';
-import { publicLink } from '../../../../packages/backend/src/public-model';
+import { publicLink } from '@soytec/service-contracts/public-model';
 import { PlayingNow } from '@/components/playing-now';
 import { FeaturedHero } from '@/components/featured-hero';
 import { StarterCommand } from '@/components/starter-command';

@@ -5,9 +5,9 @@ import {
   commentParts,
   type CommentMedia,
   type CommentNappletTarget,
-} from '../../../../packages/protocol/src/comment-content';
-import type { SignedEvent } from '../../../../packages/protocol/src';
-import { publicPoster } from '../../../../packages/backend/src/public-model';
+} from '@soytec/protocol/comment-content';
+import type { SignedEvent } from '@soytec/protocol';
+import { publicPoster } from '@soytec/service-contracts/public-model';
 import { getNapplet, getDiscoveredNapplet } from '@/lib/catalog.functions';
 import { playback } from '@/lib/playback-coordinator';
 import { ActionButton } from './action-button';

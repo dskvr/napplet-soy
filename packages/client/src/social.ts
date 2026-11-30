@@ -1,9 +1,9 @@
 import type { Filter } from 'nostr-tools';
 import type { ProtocolClient } from './nostr';
-import type { SignedEvent } from '../../protocol/src';
-import { latestProfile } from '../../protocol/src/profile';
-import { validateManifest } from '../../protocol/src/manifest';
-import { socialScope, socialView, lastTag } from '../../protocol/src/social';
+import type { SignedEvent } from '@soytec/protocol';
+import { latestProfile } from '@soytec/protocol/profile';
+import { validateManifest } from '@soytec/protocol/manifest';
+import { socialScope, socialView, lastTag } from '@soytec/protocol/social';
 
 /** Likes need the viewer's reactions and deletions, not the whole conversation or wallet. */
 export async function readLikeState(

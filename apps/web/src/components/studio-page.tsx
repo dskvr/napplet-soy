@@ -1,74 +1,99 @@
-import { useMemo } from 'react';
-import { Link, useLocation, useNavigate } from '@tanstack/react-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from '@tanstack/react-router';
+import { localHost, studioRoute } from '../../../studio/navigation';
+import { browserIdentity } from '../lib/browser-identity';
+import { network } from '../lib/network';
+import {
+  browserStudioDefaultsFromNetwork,
+  hasExplicitStudioMode,
+  readSavedStudioMode,
+  resolveStudioMode,
+  saveStudioMode,
+  studioModeHref,
+  type StudioMode,
+} from '../lib/studio-mode';
+import { BrowserStudioPreview } from './browser-studio-preview';
 import { useNostr } from './nostr-provider';
-import { browserIdentity } from '@/lib/browser-identity';
-import { StudioApp } from '../../../studio/ui';
-import { studioRoute } from '../../../studio/navigation';
-import { useStudio } from './studio-provider';
+import { StudioDraftPreview } from './studio-draft-preview';
 import { StudioOriginalPreview } from './studio-original-preview';
+import { StudioPageView, type StudioPageAccount } from './studio-page-view';
+import { useStudio } from './studio-provider';
+
+export { StudioPageView, type StudioPageAccount, type StudioPageViewProps } from './studio-page-view';
 
 export function StudioPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const identity = useNostr();
-  const { client, mounted, openConnections, browserBuild, setBrowserBuildAvailable, reconnect } =
-    useStudio();
-  const route = useMemo(
-    () => studioRoute(new URL(location.href, 'http://shell.local')),
+  const { client, clientError, mounted, openConnections, reconnect } = useStudio();
+
+  const currentUrl = useMemo(
+    () => new URL(location.href, 'http://shell.local'),
     [location.href],
   );
-  if (!mounted) return <p role="status">Opening Studio…</p>;
-  if (!client && !import.meta.env.DEV && identity.pubkey)
-    return <p role="status">Opening your Studio…</p>;
-  if (!client && !import.meta.env.DEV)
-    return (
-      <section className="create-page">
-        <h1>Your Studio</h1>
-        <p>Connect your account to open your private drafts and AI connections.</p>
-        <button onClick={() => void identity.connect()}>Connect account</button>
-      </section>
+  const route = useMemo(() => studioRoute(currentUrl), [currentUrl]);
+  const explicitMode = hasExplicitStudioMode(currentUrl);
+  const urlMode = resolveStudioMode(currentUrl);
+
+  const [savedMode, setSavedMode] = useState<StudioMode | null>(null);
+  const [browserDefaults, setBrowserDefaults] = useState(() =>
+    browserStudioDefaultsFromNetwork(network()),
+  );
+
+  useEffect(() => {
+    setSavedMode(readSavedStudioMode());
+    const local =
+      import.meta.env.DEV &&
+      window.location.protocol === 'http:' &&
+      localHost(window.location.hostname);
+    setBrowserDefaults(
+      browserStudioDefaultsFromNetwork(network(), {
+        siteOrigin: window.location.origin,
+        local,
+      }),
     );
-  if (!client || !browserBuild)
-    return (
-      <section className="create-page">
-        <span className="eyebrow">YOUR IDEAS, A PLACE TO GROW</span>
-        <h1>Studio · local beta</h1>
-        <p>
-          Browser creation is currently available in the local development build. Start the Studio
-          worker with <code>bun run studio</code> alongside the shell.
-        </p>
-        <p>
-          Hosted access is still being built. Your local drafts stay on the computer running Studio.
-        </p>
-        <p>
-          <a href="https://github.com/soytec/napplet-soy/blob/main/docs/QUICK-VIBE.md#start">
-            Local Studio setup and requirements →
-          </a>
-        </p>
-        <Link to="/create" hash="local-soyli">
-          Use soyLI locally →
-        </Link>
-      </section>
-    );
+  }, []);
+
+  const mode: StudioMode = explicitMode ? urlMode : (savedMode ?? urlMode);
+
+  const handleSelectMode = useCallback(
+    (nextMode: StudioMode) => {
+      saveStudioMode(nextMode);
+      setSavedMode(nextMode);
+      void navigate({ href: studioModeHref(location.href, nextMode) });
+    },
+    [location.href, navigate],
+  );
+
+  const account = useMemo<StudioPageAccount>(
+    () => ({
+      pubkey: identity.pubkey,
+      connect: identity.connect,
+      currentPubkey: () => browserIdentity().state.pubkey,
+      sign: (pubkey, template) => browserIdentity().sign(pubkey, template),
+    }),
+    [identity.pubkey, identity.connect],
+  );
+
   return (
-    <StudioApp
-      key={client.mode === 'hosted' ? identity.pubkey : 'local'}
-      reconnect={reconnect}
-      client={client}
-      browserBuild={browserBuild}
-      setBrowserBuildAvailable={setBrowserBuildAvailable}
-      openConnections={openConnections}
-      OriginalPreview={StudioOriginalPreview}
+    <StudioPageView
+      mode={mode}
+      onSelectMode={handleSelectMode}
       route={route}
       navigate={(href) => {
         void navigate({ href });
       }}
-      account={{
-        pubkey: identity.pubkey,
-        connect: identity.connect,
-        currentPubkey: () => browserIdentity().state.pubkey,
-        sign: (pubkey, template) => browserIdentity().sign(pubkey, template),
-      }}
+      account={account}
+      browserDefaults={browserDefaults}
+      client={client}
+      clientError={clientError}
+      mounted={mounted}
+      isDev={import.meta.env.DEV}
+      reconnect={reconnect}
+      openConnections={openConnections}
+      BrowserPreview={BrowserStudioPreview}
+      OriginalPreview={StudioOriginalPreview}
+      DraftPreview={StudioDraftPreview}
     />
   );
 }

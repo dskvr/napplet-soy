@@ -1,6 +1,6 @@
-import type { SignedEvent } from '../../../../packages/protocol/src';
-import { socialScope } from '../../../../packages/protocol/src/social';
-import { commitPattern, tag, type Proposal } from '../../../../packages/collaboration/src/protocol';
+import type { SignedEvent } from '@soytec/protocol';
+import { socialScope } from '@soytec/protocol/social';
+import { commitPattern, tag, type Proposal } from '../../../../packages/client/src/collaboration';
 
 export type ContributionNode = {
   id: string;

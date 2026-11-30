@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { nip19 } from 'nostr-tools';
-import type { SignedEvent } from '../../../../packages/protocol/src';
+import type { SignedEvent } from '@soytec/protocol';
 
 /**
  * Copyable Nostr identifiers for a napplet page: the addressable naddr (latest

@@ -1,15 +1,16 @@
 import { protocolClient, network } from '@/lib/network';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { EventStore } from 'applesauce-core';
 import { EventStoreProvider } from 'applesauce-react/providers';
-import { createNostrClient } from '../../../../packages/nostr/src/client';
-import { enableWasmVerification } from '../../../../packages/protocol/src/verify';
+import { verifySignature } from '@soytec/protocol';
+import { enableWasmVerification } from '@soytec/protocol/verify';
 import { browserIdentity, type IdentityState } from '../lib/browser-identity';
 import { useAdminAccess, type AdminAccess } from '../lib/admin-client';
 import { IdentityMenu } from './identity-menu';
 import { StudioProvider } from './studio-provider';
 import { WorkProvider } from './work-provider';
 import { WalletProvider } from './wallet/wallet-provider';
-import { clearRecentSessions } from '../../../../packages/runtime/src/fips/dashboard';
+import { clearRecentSessions } from '@soytec/runtime/fips/dashboard';
 
 if (typeof window !== 'undefined') void enableWasmVerification();
 
@@ -29,7 +30,9 @@ const relayUrls = (import.meta.env.VITE_NOSTR_RELAYS ?? '')
   .filter(Boolean);
 export function NostrProvider({ children }: { children: ReactNode }) {
   const [client] = useState(() =>
-    typeof window === 'undefined' ? createNostrClient() : protocolClient(),
+    typeof window === 'undefined'
+      ? { store: new EventStore({ verifyEvent: verifySignature }) }
+      : protocolClient(),
   );
   const [identity, setIdentity] = useState<IdentityState>({
     pubkey: null,

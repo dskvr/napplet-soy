@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import type { CachedVideo } from '../../../../packages/protocol/src/preview-video';
+import type { CachedVideo } from '@soytec/protocol/preview-video';
 import { playback } from '@/lib/playback-coordinator';
 import { manifestVideoBlob } from '../../../../packages/client/src/manifest-video';
 

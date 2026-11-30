@@ -1,9 +1,9 @@
 import { ArrowUpRight, FileArchive, Film, Image } from 'lucide-react';
 import { useMemo } from 'react';
-import { detailAssets } from '../../../../packages/backend/src/detail-assets';
-import type { SignedEvent } from '../../../../packages/protocol/src';
-import type { CachedPreview } from '../../../../packages/protocol/src/preview';
-import type { CachedVideo } from '../../../../packages/protocol/src/preview-video';
+import { detailAssets } from '@soytec/service-contracts/detail-assets';
+import type { SignedEvent } from '@soytec/protocol';
+import type { CachedPreview } from '@soytec/protocol/preview';
+import type { CachedVideo } from '@soytec/protocol/preview-video';
 
 export function LinkedAssets({
   manifest,

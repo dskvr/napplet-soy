@@ -3,7 +3,7 @@ import { RelayGroup, type RelayPool } from 'applesauce-relay';
 import type { ISigner } from 'applesauce-signers';
 import type { Filter } from 'nostr-tools';
 import { endWith, filter, firstValueFrom, ignoreElements, tap } from 'rxjs';
-import { verifiedEvent } from '../../protocol/src';
+import { verifiedEvent } from '@soytec/protocol';
 import { WalletError } from './errors';
 
 /** Share the relay group's progress-aware read policy. A missing wallet must

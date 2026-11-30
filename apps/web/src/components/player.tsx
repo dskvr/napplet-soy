@@ -1,50 +1,50 @@
 import { verifiedRoomEntry } from '@/lib/playing-now';
-import { fileDownloads } from '../../../../packages/runtime/src/file-downloads';
-import { presentShellDialog } from '../../../../packages/runtime/src/shell-ui';
+import { fileDownloads } from '@soytec/runtime/file-downloads';
+import { presentShellDialog } from '@soytec/runtime/shell-ui';
 import { useWallet } from './wallet/wallet-provider';
 import { cvmWalletPayments } from '@/lib/cvm-wallet-payments';
 import { useStudio } from './studio-provider';
-import { inferenceService } from '../../../../packages/runtime/src/llm-service';
+import { inferenceService } from '@soytec/runtime/llm-service';
 import {
   installPlayerIntent,
   playerIntentCatalogId,
   webIntentWorkspace,
 } from '@/lib/intent-workspace';
-import { shellTheme } from '../../../../packages/runtime/src/appearance';
+import { shellTheme } from '@soytec/runtime/appearance';
 import { network, backendProvider } from '@/lib/network';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, Copy, Expand, Minimize, Play, RotateCcw, Square } from 'lucide-react';
 import { playback } from '@/lib/playback-coordinator';
 import { usePlayerPresentation } from '@/lib/use-player-presentation';
 import { browserIdentity } from '@/lib/browser-identity';
-import { FilePicker } from '../../../../packages/runtime/src/file-picker';
+import { FilePicker } from '@soytec/runtime/components/file-picker';
 import { useNostr } from './nostr-provider';
 import { Button } from './ui/button';
 import { PlayerChrome } from './player-chrome';
 import { SoybertWalk } from './soybert-walk';
-import { loadArtifact, PLAYER_ALLOW, PLAYER_SANDBOX } from '../../../../packages/runtime/src';
-import { preparePlayback } from '../../../../packages/runtime/src/playback';
-import type { Napplet } from '../../../../packages/backend/src/catalog';
+import { loadArtifact, PLAYER_ALLOW, PLAYER_SANDBOX } from '@soytec/runtime';
+import { preparePlayback } from '@soytec/runtime/playback';
+import type { Napplet } from '@soytec/service-contracts/catalog';
 import {
   hasPublicPreview,
   publicPoster,
   type PublicNapplet,
-} from '../../../../packages/backend/src/public-model';
-import shim from '@napplet/shim/prelude.global?raw';
-import { nappletPrelude } from '../../../../packages/runtime/src/prelude';
+} from '@soytec/service-contracts/public-model';
+import { NAPPLET_SHIM_PRELUDE as shim } from '@soytec/runtime/shim';
+import { nappletPrelude } from '@soytec/runtime/prelude';
 import {
   attachNappletHost,
   revocationMessage,
   type HostPrompt,
-} from '../../../../packages/runtime/src/host';
-import type { ExportFile } from '../../../../packages/runtime/src/filesystem';
-import { declaredConfig } from '../../../../packages/runtime/src/config-schema';
-import type { NappletConfig } from '../../../../packages/runtime/src/config-session';
-import { AgentToolsControl } from '../../../../packages/runtime/src/webmcp/control';
-import type { NappletTools } from '../../../../packages/runtime/src/webmcp/session';
-import { SettingsControl } from '../../../../packages/runtime/src/settings-panel';
-import { MediaControls } from '../../../../packages/runtime/src/media-controls';
-import type { NappletMedia } from '../../../../packages/runtime/src/media-session';
+} from '@soytec/runtime/host';
+import type { ExportFile } from '@soytec/runtime/filesystem';
+import { declaredConfig } from '@soytec/runtime/config-schema';
+import type { NappletConfig } from '@soytec/runtime/config-session';
+import { AgentToolsControl } from '@soytec/runtime/webmcp/control';
+import type { NappletTools } from '@soytec/runtime/webmcp/session';
+import { SettingsControl } from '@soytec/runtime/components/settings-panel';
+import { MediaControls } from '@soytec/runtime/components/media-controls';
+import type { NappletMedia } from '@soytec/runtime/media-session';
 
 function FileExports({ files }: { files: ExportFile[] }) {
   const ref = useRef<HTMLDivElement>(null);

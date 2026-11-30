@@ -2,7 +2,7 @@ import type { ISigner } from 'applesauce-signers';
 import { WalletError } from './errors';
 import { mintUrl, walletRelays, transactionNames } from './policy';
 import { deserializeSwapPreview, deserializeProofs, OutputData } from '@cashu/cashu-ts';
-import { verifySignature } from '../../protocol/src/verify';
+import { verifySignature } from '@soytec/protocol/verify';
 import type { WalletTransaction } from './types';
 import type { NostrEvent } from 'nostr-tools';
 

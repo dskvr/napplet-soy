@@ -19,9 +19,7 @@
     "apps",
     "packages",
     "scripts",
-    "tests/services",
-    "services/blossom",
-    "services/indexer"
+    "tests"
   ],
   "exclude": ["node_modules", "**/dist", "**/.output"]
 }

@@ -1,9 +1,9 @@
-import { presentShellDialog } from '../../packages/runtime/src/shell-ui';
+import { presentShellDialog } from '@soytec/runtime/shell-ui';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, ExternalLink, Send, X } from 'lucide-react';
 import type { EventTemplate, NostrEvent } from 'nostr-tools';
-import type { Listing, ListingDetails, Media, ReleaseReview } from './publication';
-import type { Project } from './types';
+import type { Listing, ListingDetails, Media, ReleaseReview } from '@soytec/service-contracts/studio/types';
+import type { Project } from '@soytec/service-contracts/studio/types';
 import { bindPublicationAccount, type PublicationAccount } from './publication-account';
 import { PublicationProgressPanel } from './publication-progress-ui';
 export type { PublicationAccount } from './publication-account';

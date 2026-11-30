@@ -2,7 +2,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Bookmark } from 'lucide-react';
 import { savedId, savedNapplets, serverSaved, type SavedNapplet } from '@/lib/saved-napplets';
-import { publicLink } from '../../../../packages/backend/src/public-model';
+import { publicLink } from '@soytec/service-contracts/public-model';
 import { Button } from './ui/button';
 import { useDiscoveryLink } from './discovery-navigation';
 import './catalogue-cards.css';

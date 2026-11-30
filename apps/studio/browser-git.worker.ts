@@ -2,7 +2,7 @@ import './browser-git-globals';
 import LightningFS from '@isomorphic-git/lightning-fs';
 import { BrowserGit } from './browser-git-engine';
 import type { GitCommand } from './browser-git-contract';
-import { redactDiagnostic } from '../../packages/diagnostics/src';
+import { redactDiagnostic } from '@soytec/protocol/diagnostics';
 
 let queue: Promise<unknown> = Promise.resolve();
 const databases = new Map<string, LightningFS>();
@@ -29,8 +29,17 @@ self.onmessage = (event: MessageEvent<{ id: string; scope: string; command: GitC
           case 'import':
             value = await engine.import(command.snapshot);
             break;
+          case 'seed':
+            value = await engine.seed(command.files, {
+              message: command.message,
+              force: command.force,
+            });
+            break;
           case 'clone':
             value = await engine.clone(command.url, command.commit);
+            break;
+          case 'list':
+            value = await engine.listFiles(command.prefix);
             break;
           case 'diff':
             value = await engine.diff(command.path);
@@ -38,14 +47,44 @@ self.onmessage = (event: MessageEvent<{ id: string; scope: string; command: GitC
           case 'read':
             value = await engine.read(command.path);
             break;
+          case 'readAll':
+            value = await engine.readAllFiles();
+            break;
           case 'write':
             value = await engine.write(command.path, command.text, command.expected);
+            break;
+          case 'writeFile':
+            value = await engine.writeFile(command.path, command.text, command.expected);
+            break;
+          case 'editFile':
+            value = await engine.editFile(command.path, command.oldText, command.newText, {
+              replaceAll: command.replaceAll,
+            });
+            break;
+          case 'deleteFile':
+            value = await engine.deleteFile(command.path);
             break;
           case 'commit':
             value = await engine.commit(command.message, command.expected);
             break;
           case 'export':
             value = await engine.export();
+            break;
+          case 'push':
+            value = await engine.push(command.url, command.expected);
+            break;
+          case 'pushProposal':
+            value = await engine.pushProposalRef(
+              command.url,
+              command.eventId,
+              command.expectedCommit,
+            );
+            break;
+          case 'mergeBase':
+            value = await engine.mergeBase(command.oidA, command.oidB);
+            break;
+          case 'rootCommit':
+            value = await engine.rootCommit();
             break;
           default:
             throw new Error('Unsupported browser Git operation.');

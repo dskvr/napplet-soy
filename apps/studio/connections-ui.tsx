@@ -1,4 +1,4 @@
-import { presentShellDialog } from '../../packages/runtime/src/shell-ui';
+import { presentShellDialog } from '@soytec/runtime/shell-ui';
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Plus, X } from 'lucide-react';
 import { ModelPicker } from './model-picker-ui';
@@ -9,7 +9,7 @@ import {
   type ConnectionInput,
   type ConnectionState,
   type Provider,
-} from './connections-model';
+} from '@soytec/service-contracts/studio/connections-model';
 
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
 const fresh = (): ConnectionInput => ({

@@ -3,7 +3,7 @@ import { EventStore } from 'applesauce-core';
 import { RelayPool } from 'applesauce-relay';
 import { PrivateKeySigner } from 'applesauce-signers';
 import { Subject } from 'rxjs';
-import { verifySignature } from '../../protocol/src/verify';
+import { verifySignature } from '@soytec/protocol/verify';
 import { readWalletEvents } from './relay-read';
 
 async function fixture() {

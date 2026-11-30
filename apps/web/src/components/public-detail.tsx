@@ -18,14 +18,14 @@ import {
   publicDetailPath,
   publicPoster,
   type PublicNapplet,
-} from '../../../../packages/backend/src/public-model';
-import { missingDomains } from '../../../../packages/runtime/src/capabilities';
+} from '@soytec/service-contracts/public-model';
+import { missingDomains } from '@soytec/runtime/capabilities';
 import { NameButton } from './name-button';
 import { NappletSocial } from './social-panel';
 import { RemixButton } from './remix-button';
 import { NostrIdentifiers } from './nostr-identifiers';
 import { usePlayRoute } from '@/lib/use-play-route';
-import { socialScope } from '../../../../packages/protocol/src/social';
+import { socialScope } from '@soytec/protocol/social';
 
 export function PublicDetail({
   napplet,

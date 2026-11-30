@@ -12,12 +12,12 @@ import {
   serverFipsDashboardSnapshot,
   subscribeFipsDashboard,
   type FipsDashboardSession,
-} from '../../../../packages/runtime/src/fips/dashboard';
+} from '@soytec/runtime/fips/dashboard';
 import {
   fipsEnabled,
   onFipsPolicyChange,
   setFipsEnabled,
-} from '../../../../packages/runtime/src/fips/policy';
+} from '@soytec/runtime/fips/policy';
 
 function bytes(value: number) {
   if (value < 1024) return `${value.toLocaleString()} B`;

@@ -8,7 +8,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router';
 import { ProfilesProvider } from '../lib/profiles';
-import { shortPubkey } from '../../../../packages/protocol/src/profile';
+import { shortPubkey } from '@soytec/protocol/profile';
 import { WorkProposalCard } from './work-proposal-card';
 import type { WorkProposal } from '../../../../packages/client/src/work';
 

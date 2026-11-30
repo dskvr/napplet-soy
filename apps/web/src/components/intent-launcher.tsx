@@ -1,4 +1,4 @@
-import { presentShellDialog } from '../../../../packages/runtime/src/shell-ui';
+import { presentShellDialog } from '@soytec/runtime/shell-ui';
 import { useSyncExternalStore, useState, useRef, useEffect } from 'react';
 import { Player } from './player';
 import {

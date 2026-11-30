@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { intentDefaultControls } from '../../../../packages/runtime/src/intent-controls';
+import { intentDefaultControls } from '@soytec/runtime/intent-controls';
 import { webIntentWorkspace } from '@/lib/intent-workspace';
 
 export function IntentHandlerSettings() {

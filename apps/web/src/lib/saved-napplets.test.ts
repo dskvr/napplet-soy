@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createSavedStore, savedId } from './saved-napplets';
-import { publicDetailPath } from '../../../../packages/backend/src/public-model';
-import { encodeAddress } from '../../../../packages/protocol/src';
+import { publicDetailPath } from '@soytec/service-contracts/public-model';
+import { encodeAddress } from '@soytec/protocol';
 
 function memoryStorage(): Storage {
   const map = new Map<string, string>();

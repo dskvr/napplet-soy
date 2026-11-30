@@ -1,4 +1,4 @@
-import { hasShellDialog } from '../../../../packages/runtime/src/shell-ui';
+import { hasShellDialog } from '@soytec/runtime/shell-ui';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 /** Fullscreen is a layer above the expanded player; neither layer moves its iframe. */

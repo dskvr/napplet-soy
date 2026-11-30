@@ -2,9 +2,9 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { backendProvider, blocked, manifestAllowed } from '@/lib/network';
 import { availableCatalog, lookupProtocol } from '@/lib/protocol-catalog';
 import { acceptsRoomEntry, openRoomFor, roomPath } from '@/lib/playing-now';
-import { directoryPage, type DirectoryRow } from '../../../../packages/multiplayer/src/directory';
-import { decodeAddress, encodeAddress } from '../../../../packages/protocol/src';
-import type { PublicNapplet } from '../../../../packages/backend/src/public-model';
+import { directoryPage, type DirectoryRow } from '@soytec/runtime/multiplayer/directory';
+import { decodeAddress, encodeAddress } from '@soytec/protocol';
+import type { PublicNapplet } from '@soytec/service-contracts/public-model';
 type Row = DirectoryRow & { game: string };
 const RoomDirectory = createContext<Row[]>([]);
 export function RoomDirectoryProvider({ children }: { children: ReactNode }) {
@@ -14,14 +14,14 @@ export function RoomDirectoryProvider({ children }: { children: ReactNode }) {
     if (!provider) return;
     let active = true,
       busy = false;
-    let connection: import('../../../../packages/multiplayer/src/client').CvmConnection | undefined;
+    let connection: import('@soytec/runtime/multiplayer/client').CvmConnection | undefined;
 
     async function refresh() {
       if (!provider || !active || busy || document.hidden) return;
       busy = true;
       try {
         const [{ CvmConnection }, { PrivateKeySigner }] = await Promise.all([
-          import('../../../../packages/multiplayer/src/client'),
+          import('@soytec/runtime/multiplayer/client'),
           import('@contextvm/sdk/signer'),
         ]);
         if (!active) return;

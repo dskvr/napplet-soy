@@ -1,8 +1,8 @@
 import { WalletError } from './errors';
 import { getTokenMetadata } from '@cashu/cashu-ts';
-import { inspectInvoice } from '../../protocol/src/invoice';
+import { inspectInvoice } from '@soytec/protocol/invoice';
 import type { NostrEvent } from 'nostr-tools';
-import { verifySignature } from '../../protocol/src/verify';
+import { verifySignature } from '@soytec/protocol/verify';
 
 export function nip65ReadRelays(event: NostrEvent | undefined, pubkey: string) {
   if (!event) return [];

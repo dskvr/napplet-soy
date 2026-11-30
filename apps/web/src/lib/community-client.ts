@@ -1,6 +1,6 @@
 import { browserIdentity } from './browser-identity';
 import { PrivateKeySigner } from 'applesauce-signers';
-import { sha256, verifiedEvent, type SignedEvent } from '../../../../packages/protocol/src';
+import { sha256, verifiedEvent, type SignedEvent } from '@soytec/protocol';
 export type Template = Pick<SignedEvent, 'kind' | 'created_at' | 'tags' | 'content'>;
 /** Fresh browser-memory identity for exactly one anonymous payment request. */
 export async function signAnonymousZap(template: Template) {

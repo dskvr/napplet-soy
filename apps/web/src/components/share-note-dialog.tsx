@@ -3,7 +3,7 @@ import { Check, Send, Type, Film, Image, Expand, Hash } from 'lucide-react';
 import { browserIdentity } from '@/lib/browser-identity';
 import { signForAccount } from '@/lib/community-client';
 import { protocolClient } from '@/lib/network';
-import type { SignedEvent } from '../../../../packages/protocol/src';
+import type { SignedEvent } from '@soytec/protocol';
 import {
   createShareDraft,
   editShareDraft,
@@ -12,7 +12,7 @@ import {
   MAX_SHARE_CHARACTERS,
   type ShareDraft,
   type ShareNoteSource,
-} from '../../../../packages/client/src/share-note';
+} from '@soytec/service-contracts/share-note';
 import { useNostr } from './nostr-provider';
 import { CreatorLink } from './creator-link';
 import { ActionButton } from './action-button';

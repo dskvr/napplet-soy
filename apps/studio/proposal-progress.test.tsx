@@ -3,7 +3,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ProposalProgressPanel } from './proposal-progress-ui';
 import { proposalProgress } from './proposal-progress';
-import type { Project } from './types';
+import type { Project } from '@soytec/service-contracts/studio/types';
 
 test('proposal UI identifies real stage, pending signer, failure and confirmed delivery', () => {
   const project = {

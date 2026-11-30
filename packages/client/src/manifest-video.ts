@@ -1,6 +1,6 @@
-import { sha256 } from '../../protocol/src';
-import { inspectPreviewVideo, MAX_VIDEO_BYTES } from '../../protocol/src/preview-video';
-import { downloadBytes } from './bytes';
+import { sha256 } from '@soytec/protocol';
+import { inspectPreviewVideo, MAX_VIDEO_BYTES } from '@soytec/protocol/preview-video';
+import { downloadBytes } from '@soytec/runtime/bytes';
 
 /** Verify optional direct-manifest media before handing bytes to the browser decoder. */
 export async function manifestVideoBlob(sources: string[], hash: string, signal: AbortSignal) {

@@ -1,11 +1,11 @@
-import { decodeAddress, encodeAddress, type SignedEvent } from '../../../../packages/protocol/src';
+import { decodeAddress, encodeAddress, type SignedEvent } from '@soytec/protocol';
 import {
   entryRef,
   joinConvention,
   type RoomEntry,
   type DirectoryRow,
-} from '../../../../packages/multiplayer/src/directory';
-import { intentContracts } from '../../../../packages/runtime/src/intent-session';
+} from '@soytec/runtime/multiplayer/directory';
+import { intentContracts } from '@soytec/runtime/intent-session';
 
 export function acceptsRoomEntry(event: Pick<SignedEvent, 'tags'>) {
   return intentContracts(event.tags).some((c) => c.convention === joinConvention);

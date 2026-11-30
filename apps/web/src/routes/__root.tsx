@@ -6,7 +6,7 @@ import { IntentLauncher } from '@/components/intent-launcher';
 import { Shell } from '@/components/shell';
 import styles from '@/styles.css?url';
 import { ProfilesProvider } from '@/lib/profiles';
-import { appearanceBootstrap } from '../../../../packages/runtime/src/appearance';
+import { appearanceBootstrap } from '@soytec/runtime/appearance';
 import { siteHead } from '@/lib/site-head';
 
 export const Route = createRootRoute({

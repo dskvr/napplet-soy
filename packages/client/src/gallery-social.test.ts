@@ -2,17 +2,17 @@ import { test, expect } from 'bun:test';
 import { finalizeEvent, getPublicKey, matchFilters, type Filter } from 'nostr-tools';
 import { ProtocolClient } from './nostr';
 import { GallerySocialReader } from './gallery-social';
-import { publicNapplet } from '../../backend/src/public-model';
+import { publicNapplet } from '@soytec/service-contracts/public-model';
 import {
   socialScope,
   likeTemplate,
   commentTemplate,
   deletionTemplate,
-} from '../../protocol/src/social';
-import { resolveZapEndpoint } from './zaps';
-import type { SignedEvent } from '../../protocol/src';
+} from '@soytec/protocol/social';
+import { resolveZapEndpoint } from '@soytec/service-contracts/zaps';
+import type { SignedEvent } from '@soytec/protocol';
 import { invoice } from '../../../tests/fixtures/direct-wallet';
-import fixtures from '../../backend/data/catalog.json';
+import fixtures from './fixtures/catalog.json';
 
 const author = new Uint8Array(32),
   alice = new Uint8Array(32).fill(7),

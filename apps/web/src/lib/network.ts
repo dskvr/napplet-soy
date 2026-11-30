@@ -1,10 +1,10 @@
-import type { SignedEvent } from '../../../../packages/protocol/src';
-import { legacySnapshotAddress } from '../../../../packages/protocol/src/manifest';
+import type { SignedEvent } from '@soytec/protocol';
+import { legacySnapshotAddress } from '@soytec/protocol/manifest';
 import { ProtocolClient } from '../../../../packages/client/src/nostr';
-import { readRelayUrl } from '../../../../packages/nostr/src/relay-policy';
-import { resourceUrl } from '../../../../packages/client/src/bytes';
-import defaults from '../../../../packages/nostr/discovery-relays.json';
-import type { BackendProvider } from '../../../../packages/multiplayer/src/client';
+import { readRelayUrl } from '@soytec/runtime/nostr/relay-policy';
+import { resourceUrl } from '@soytec/runtime/bytes';
+import defaults from '@soytec/runtime/nostr/discovery-relays.json';
+import type { BackendProvider } from '@soytec/runtime/multiplayer/client';
 export type ClientPolicy = {
   backend?: BackendProvider;
   relays: string[];

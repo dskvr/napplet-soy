@@ -8,7 +8,7 @@ import {
   WorkReadState,
   type WorkData,
 } from '../../../../packages/client/src/work';
-import type { PublicNapplet } from '../../../../packages/backend/src/public-model';
+import type { PublicNapplet } from '@soytec/service-contracts/public-model';
 
 const empty = {
   ...emptyWork(),

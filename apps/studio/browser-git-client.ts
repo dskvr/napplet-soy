@@ -1,4 +1,4 @@
-import { redactDiagnostic } from '../../packages/diagnostics/src';
+import { redactDiagnostic } from '@soytec/protocol/diagnostics';
 import type { GitCommand } from './browser-git-contract';
 
 export class BrowserGitClient {

@@ -1,5 +1,5 @@
-import { OG_VERSION } from '../../../../packages/backend/src/public-model';
-import type { GallerySearch } from '../../../../packages/protocol/src';
+import { OG_VERSION } from '@soytec/service-contracts/public-model';
+import type { GallerySearch } from '@soytec/protocol';
 
 export const siteDescription =
   'A playground for tiny games, digital experiments, and wonderfully unnecessary things. Play, inspect, and remix.';
