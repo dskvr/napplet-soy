@@ -3,7 +3,7 @@ import { finalizeEvent, generateSecretKey, matchFilters } from 'nostr-tools';
 import { browserEngine } from '../../apps/cli/src/browser';
 import { sha256 } from '../../packages/protocol/src';
 
-test('a remix opens verified original gameplay before inference, then keeps and replaces passing previews in both build modes', async () => {
+test('a remix opens verified original gameplay before inference, then keeps and replaces passing previews', async () => {
   const html =
     '<!doctype html><style>html,body{margin:0;height:100%;overflow:hidden;background:#c2f0d8}button{font-size:28px;margin:30px}</style><button>Launch original</button><output>0</output><script>document.querySelector("button").onclick=()=>document.querySelector("output").textContent="1"</script>';
   const hash = await sha256(html);
@@ -105,11 +105,11 @@ test('a remix opens verified original gameplay before inference, then keeps and 
   });
   const browser = await (await browserEngine()).chromium.launch({ headless: true });
   try {
-    for (const browserBuild of [false, true]) {
+    {
       const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
-      await page.goto(server.url.href + (browserBuild ? '?browser=1' : ''));
+      await page.goto(server.url.href);
       const game = page.frameLocator('iframe[title="Original game"]');
       await game.getByRole('button', { name: 'Launch original' }).click();
       expect(await game.locator('output').textContent()).toBe('1');
@@ -124,9 +124,7 @@ test('a remix opens verified original gameplay before inference, then keeps and 
       ).toBe(true);
       if (process.env.SPACE_TEST_SCREENSHOTS)
         await page.screenshot({
-          path:
-            process.env.SPACE_TEST_SCREENSHOTS +
-            `/original-${browserBuild ? 'browser' : 'server'}.png`,
+          path: process.env.SPACE_TEST_SCREENSHOTS + '/original-server.png',
         });
       await page.evaluate(
         (revision) => (window as any).remixTest.update({ sourceRevision: revision }),
@@ -151,7 +149,6 @@ test('a remix opens verified original gameplay before inference, then keeps and 
         (window as any).remixTest.delay();
         (window as any).remixTest.update({
           preview: 'one',
-          previewValidation: 'browser',
           phase: 'ready',
         });
       });

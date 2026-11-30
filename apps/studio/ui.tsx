@@ -31,7 +31,6 @@ import { AssetsPanel } from './assets-ui';
 import { Dashboard } from './dashboard';
 import { QuickModelChoice } from './model-picker-ui';
 import { validSource } from './navigation';
-import type { BrowserBuildController } from './browser-build-client';
 
 import type { StudioClient } from './local-client';
 import type { PublicationAccount } from './publication-ui';
@@ -58,9 +57,8 @@ export function StudioApp({
   route,
   navigate,
   openConnections,
-  browserBuild,
-  setBrowserBuildAvailable,
   OriginalPreview,
+  DraftPreview,
 }: {
   client: StudioClient;
   reconnect?: () => void;
@@ -68,20 +66,14 @@ export function StudioApp({
   route: StudioRoute;
   navigate: (path: string) => void;
   openConnections: () => void;
-  browserBuild: BrowserBuildController;
-  setBrowserBuildAvailable: (available: boolean) => void;
   OriginalPreview?: React.ComponentType<{ source: string }>;
+  DraftPreview?: React.ComponentType<{ url: string; title: string; client: StudioClient }>;
 }) {
   const { api, media } = client;
   const storagePrefix = client.mode === 'hosted' ? 'studio:' + account.pubkey + ':' : 'quick-vibe-';
   const [state, setState] = useState<StudioState>({ projects: [], model: '' });
   const id = route.view === 'project' ? route.id : '';
   const [loaded, setLoaded] = useState(false);
-  useEffect(() => {
-    // Route remounts start with empty state. Do not tear down an in-flight
-    // creation compiler before the new page has read the service capabilities.
-    if (loaded) setBrowserBuildAvailable(!!state.browserBuilds);
-  }, [loaded, state.browserBuilds, setBrowserBuildAvailable]);
   const setId = (id: string) => navigate(id ? '/studio/' + id : '/studio');
   const [prompt, setPrompt] = useState('');
   const [publicationPrompt, setPublicationPrompt] = useState<string>();
@@ -148,6 +140,37 @@ export function StudioApp({
   };
   useEffect(() => {
     let live = true;
+    if (client.subscribe) {
+      const stop = client.subscribe(
+        (event) => {
+          if (!live) return;
+          if (event.type === 'state') {
+            setState(event.state);
+            setLoaded(true);
+            setOffline(false);
+          } else if (event.type === 'stage') {
+            setState((current) => ({
+              ...current,
+              projects: current.projects.map((project) =>
+                project.id === event.projectId
+                  ? { ...project, phase: event.phase, stage: event.stage }
+                  : project,
+              ),
+            }));
+          }
+        },
+        (e) => {
+          if (live) {
+            setOffline(true);
+            setError(e.message);
+          }
+        },
+      );
+      return () => {
+        live = false;
+        stop();
+      };
+    }
     let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
       try {
@@ -163,7 +186,7 @@ export function StudioApp({
           setError((e as Error).message);
         }
       } finally {
-        if (live) timer = setTimeout(() => void poll(), client.mode === 'hosted' ? 3000 : 1000);
+        if (live) timer = setTimeout(() => void poll(), 1000);
       }
     };
     void poll();
@@ -268,14 +291,12 @@ export function StudioApp({
       if (p)
         await api(`projects/${p.id}/messages`, {
           prompt,
-          browserSession: browserBuild.session,
           reviewPublication: publicationPrompt === p.id,
         });
       else {
         const result = await api<{ id: string }>('projects', {
           title: title.trim() || prompt.trim().split('\n')[0].slice(0, 60),
           prompt,
-          browserSession: browserBuild.session,
           ...(remix && source.trim() ? { source: source.trim() } : {}),
         });
         setId(result.id);
@@ -286,20 +307,6 @@ export function StudioApp({
       setPublicationPrompt(undefined);
     });
   }
-  const browserBuildChoice = state.browserBuilds && (
-    <label
-      className="browser-build-choice"
-      title="Experimental: standard TypeScript starter only. Keep this tab open. Publish still runs full soyLI checks."
-    >
-      <input
-        type="checkbox"
-        checked={browserBuild.enabled}
-        disabled={busy}
-        onChange={(event) => browserBuild.setEnabled(event.target.checked)}
-      />
-      Browser builds
-    </label>
-  );
   const composer = (initial = false) => (
     <form
       className={`composer ${initial ? 'initial' : ''}`}
@@ -487,14 +494,6 @@ export function StudioApp({
               />
             </label>
             {composer(true)}
-            {state.browserBuilds && (
-              <div className="creation-build-choice">
-                {browserBuildChoice}
-                <small>
-                  Build previews in this browser. Keep this tab open while your maker works.
-                </small>
-              </div>
-            )}
           </div>
           <div className="suggestions">
             {examples.map(([label, text]) => (
@@ -550,7 +549,7 @@ export function StudioApp({
               : 'On your computer · Real source code · You choose when to publish'}
             <br />
             {client.mode === 'hosted'
-              ? 'Your maker runs in an isolated container. Browser builds run in this tab; server builds and publication checks run on the host.'
+              ? 'Your maker, builds and release checks run in isolated server containers on the host.'
               : 'This local experiment runs agent tools as your OS user. Use trusted projects.'}
           </p>
         </section>
@@ -732,7 +731,7 @@ export function StudioApp({
                     >
                       <RotateCcw size={16} />
                     </button>
-                    {preview && (
+                    {preview && client.mode !== 'hosted' && (
                       <a
                         href={preview}
                         target="_blank"
@@ -749,12 +748,21 @@ export function StudioApp({
               {tab === 'preview' ? (
                 <div className={`preview-canvas ${phone ? 'phone' : ''}`}>
                   {preview ? (
-                    <iframe
-                      key={preview + frameKey}
-                      src={preview + (preview.includes('?') ? '&' : '?') + 'studio=1'}
-                      title="Playable napplet preview"
-                      allow="fullscreen"
-                    />
+                    client.mode === 'hosted' && DraftPreview ? (
+                      <DraftPreview
+                        key={preview + frameKey}
+                        url={preview}
+                        title={p.title}
+                        client={client}
+                      />
+                    ) : (
+                      <iframe
+                        key={preview + frameKey}
+                        src={preview + (preview.includes('?') ? '&' : '?') + 'studio=1'}
+                        title="Playable napplet preview"
+                        allow="fullscreen"
+                      />
+                    )
                   ) : original && OriginalPreview ? (
                     <OriginalPreview key={`${p.id}:${frameKey}`} source={original} />
                   ) : (
@@ -855,26 +863,16 @@ export function StudioApp({
                 <span>
                   {showingOriginal
                     ? 'Original napplet · your draft preview appears after checks pass'
-                    : p.previewValidation === 'browser'
-                      ? 'Browser preview · full checks pending'
-                      : p.preview
-                        ? `${p.checkpoints.length} saved preview${p.checkpoints.length === 1 ? '' : 's'}${active || p.phase !== 'ready' ? ' · Showing last passing build' : ' · Try the controls'}`
-                        : 'A preview you can actually play.'}
+                    : p.preview
+                      ? `${p.checkpoints.length} saved preview${p.checkpoints.length === 1 ? '' : 's'}${active || p.phase !== 'ready' ? ' · Showing last passing build' : ' · Try the controls'}`
+                      : 'A preview you can actually play.'}
                 </span>
-                {browserBuildChoice}
-                {browserBuild.enabled && (
-                  <small role="status">{browserBuild.status || 'Keep this tab open'}</small>
-                )}
                 <button
                   disabled={busy || !p.initialized}
-                  onClick={() =>
-                    void action(() =>
-                      api(`projects/${p.id}/check`, { browserSession: browserBuild.session }),
-                    )
-                  }
+                  onClick={() => void action(() => api(`projects/${p.id}/check`, {}))}
                 >
                   <Check size={14} />
-                  {browserBuild.enabled ? 'Build in browser' : 'Run checks'}
+                  Run checks
                 </button>
               </div>
             </section>
