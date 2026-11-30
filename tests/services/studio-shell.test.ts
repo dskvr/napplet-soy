@@ -33,11 +33,34 @@ test('production shell renders account-backed Studio and preserves missing-route
       origin = /listening on (http:\/\/127\.0\.0\.1:\d+)/.exec(output)?.[1] ?? '';
     }
     reader.releaseLock();
-    for (const path of ['/studio', '/studio/create']) {
+    const remixSource = encodeURIComponent('https://napplet.example/r/' + 'a'.repeat(64));
+    for (const path of [
+      '/studio',
+      '/studio/create',
+      `/studio/create?source=${remixSource}&mode=browser`,
+    ]) {
       const response = await fetch(origin + path);
       expect(response.status).toBe(200);
       const html = await response.text();
-      expect(html).toContain('Opening Studio');
+      expect(html).toContain('data-studio-mode="browser"');
+      expect(html).toContain('Zero-Server Browser Studio');
+      expect(html).toContain('Hosted Studio');
+      expect(html).toContain('header-create-menu');
+      expect(html).toContain('Search napplets');
+      expect(html).not.toContain('NostrProvider missing');
+    }
+    for (const path of [
+      '/studio?mode=hosted',
+      '/studio/create?mode=hosted',
+      `/studio/create?source=${remixSource}`,
+      '/studio/0602a60b-df41-4600-aed5-84bd70529892',
+    ]) {
+      const response = await fetch(origin + path);
+      expect(response.status).toBe(200);
+      const html = await response.text();
+      expect(html).toContain('data-studio-mode="hosted"');
+      expect(html).toContain('Opening Hosted Studio');
+      expect(html).toContain('Browser Studio');
       expect(html).toContain('header-create-menu');
       expect(html).toContain('Search napplets');
       expect(html).not.toContain('NostrProvider missing');
