@@ -1,5 +1,5 @@
-import type { GallerySearch } from '../../../../packages/protocol/src';
-import type { DiscoveryFacets } from '../../../../packages/protocol/src/topics';
+import type { GallerySearch } from '@soytec/protocol';
+import type { DiscoveryFacets } from '@soytec/protocol/topics';
 
 const advanced = [
   ['intent', 'intents', 'Accepted intent'],

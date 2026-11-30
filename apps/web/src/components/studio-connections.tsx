@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ConnectionsDialog } from '../../../studio/connections-ui';
 import type { StudioClient } from '../../../studio/local-client';
-import type { StudioState } from '../../../studio/types';
+import type { StudioState } from '@soytec/service-contracts/studio/types';
 import '../../../studio/style.css';
 
 export default function StudioConnections({

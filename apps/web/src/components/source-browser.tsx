@@ -11,7 +11,7 @@ import xml from 'highlight.js/lib/languages/xml';
 import json from 'highlight.js/lib/languages/json';
 import markdown from 'highlight.js/lib/languages/markdown';
 import bash from 'highlight.js/lib/languages/bash';
-import type { SourceView } from '../../../../packages/backend/src/source';
+import type { SourceView } from '@soytec/service-contracts/source';
 import { RemixButton } from './remix-button';
 
 const highlighter = createLowlight({ javascript, typescript, css, xml, json, markdown, bash });

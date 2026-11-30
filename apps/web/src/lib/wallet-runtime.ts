@@ -12,7 +12,7 @@ import type { ISigner } from 'applesauce-signers';
 import type { Filter, NostrEvent } from 'nostr-tools';
 import { ShellWallet } from '../../../../packages/wallet/src/wallet';
 import { getWalletMints, getWalletRelays } from 'applesauce-wallet/helpers';
-import { verifiedEvent, verifySignature } from '../../../../packages/protocol/src';
+import { verifiedEvent, verifySignature } from '@soytec/protocol';
 import { WalletVault } from './wallet-storage';
 import { browserIdentity } from './browser-identity';
 import { network } from './network';

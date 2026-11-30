@@ -9,10 +9,10 @@ import { useNostr } from './nostr-provider';
 import { useLocation } from '@tanstack/react-router';
 import { ZapButton } from './zap-button';
 import { CardShare } from './card-share';
-import { shareMedia } from '../../../../packages/client/src/share-note';
-import { manifestTopics } from '../../../../packages/protocol/src/topics';
-import { manifestDescription } from '../../../../packages/protocol/src/manifest';
-import type { PublicNapplet } from '../../../../packages/backend/src/public-model';
+import { shareMedia } from '@soytec/service-contracts/share-note';
+import { manifestTopics } from '@soytec/protocol/topics';
+import { manifestDescription } from '@soytec/protocol/manifest';
+import type { PublicNapplet } from '@soytec/service-contracts/public-model';
 import { jsonResponse, signForAccount, type Template } from '@/lib/community-client';
 import {
   commentTemplate,
@@ -22,9 +22,9 @@ import {
   commentLikeTemplate,
   deletionTemplate,
   type SocialScope,
-} from '../../../../packages/protocol/src/social';
-import type { SignedEvent } from '../../../../packages/protocol/src';
-import { resolveZapEndpoint, zapTotals } from '../../../../packages/client/src/zaps';
+} from '@soytec/protocol/social';
+import type { SignedEvent } from '@soytec/protocol';
+import { resolveZapEndpoint, zapTotals } from '@soytec/service-contracts/zaps';
 import { protocolClient } from '@/lib/network';
 import { readLikeState } from '../../../../packages/client/src/social';
 import { useZapTotals, zapTotalsStore } from '@/lib/zap-totals';

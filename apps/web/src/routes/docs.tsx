@@ -4,7 +4,7 @@ import { DocCommand } from '@/components/doc-command';
 import { createCommand } from '@/lib/creator-commands';
 import { SoyliBenefits, SoyliIdentity } from '@/components/soyli-intro';
 import { siteHead } from '@/lib/site-head';
-import discoveryRelays from '../../../../packages/nostr/discovery-relays.json';
+import discoveryRelays from '@soytec/runtime/nostr/discovery-relays.json';
 
 const description =
   'The napplet soyLI field guide: create, preview, publish and collaborate. Manage identities, preserve keys and choose where your work goes.';
@@ -466,7 +466,7 @@ function Documentation() {
             <p>
               This installs the latest stable GitHub release without creating a project. If your CLI
               does not have update yet, use the installer from the{' '}
-              <a href="https://github.com/soytec/napplet-soy/releases/latest">
+              <a href="https://github.com/soytec/soyli/releases/latest">
                 latest release
               </a>{' '}
               once. Restart running previews. Then run <code>soyli skills update</code> in an

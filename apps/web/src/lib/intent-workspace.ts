@@ -1,4 +1,4 @@
-import { intentCatalogId } from '../../../../packages/runtime/src/intent-session';
+import { intentCatalogId } from '@soytec/runtime/intent-session';
 import { queryCatalog } from './protocol-catalog';
 import { createWebIntentWorkspace, type IntentUi } from './intent-workspace-state';
 export type { IntentUi } from './intent-workspace-state';

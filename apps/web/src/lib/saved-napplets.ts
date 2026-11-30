@@ -1,4 +1,4 @@
-import { decodeAddress, identityAddress } from '../../../../packages/protocol/src';
+import { decodeAddress, identityAddress } from '@soytec/protocol';
 
 export type SavedNapplet = {
   title: string;

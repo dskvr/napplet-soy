@@ -1,15 +1,15 @@
 import { expect, test } from 'bun:test';
 import { finalizeEvent, getPublicKey, matchFilters, nip19 } from 'nostr-tools';
-import fixtures from '../../backend/data/catalog.json';
+import fixtures from './fixtures/catalog.json';
 import {
   commentTemplate,
   deletionTemplate,
   likeTemplate,
   socialScope,
-} from '../../protocol/src/social';
+} from '@soytec/protocol/social';
 import { ProtocolClient } from './nostr';
 import { readWork, WorkReadState } from './work';
-import { readProposals, readRepository } from '../../collaboration/src/protocol';
+import { readProposals, readRepository } from './collaboration';
 
 test.each(['clone URL', 'naddr', 'publication fallback'])(
   'My work retains repository relay hints from the %s independently of catalog relays',

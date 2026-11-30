@@ -5,8 +5,8 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { ZapPayments, zapReceiptFilters } from './zap-payments';
 import { ZapTotalsStore } from './zap-totals';
-import { inspectInvoice } from '../../protocol/src/invoice';
-import { socialScope, eventScope } from '../../protocol/src/social';
+import { inspectInvoice } from '@soytec/protocol/invoice';
+import { socialScope, eventScope } from '@soytec/protocol/social';
 import { invoice } from '../../../tests/fixtures/direct-wallet';
 
 function fixture(kind = 35129, exact = false) {

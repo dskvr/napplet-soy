@@ -13,7 +13,7 @@ import { getEncodedToken, getDecodedToken, sumProofs } from '@cashu/cashu-ts';
 import { ShellWallet } from './wallet';
 import { TestMint, testInvoice } from './fixture';
 import type { WalletStorage } from './types';
-import { verifySignature } from '../../protocol/src/verify';
+import { verifySignature } from '@soytec/protocol/verify';
 
 class MemoryStore implements WalletStorage {
   values = new Map<string, string>();

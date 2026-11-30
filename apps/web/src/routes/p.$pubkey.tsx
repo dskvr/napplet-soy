@@ -1,4 +1,4 @@
-import { nativeMediaUrl } from '../../../../packages/client/src/bytes';
+import { nativeMediaUrl } from '@soytec/runtime/bytes';
 import { useProtocolRefresh } from '@/lib/use-protocol-refresh';
 import { readProfile, queryCatalog, seedCatalog } from '@/lib/protocol-catalog';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
@@ -6,13 +6,13 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Copy, Eye, Zap } from 'lucide-react';
 import { getProfilePage } from '@/lib/profile.functions';
 import { useProfiles } from '@/lib/profiles';
-import { profilePath, profilePubkey } from '../../../../packages/protocol/src/profile';
+import { profilePath, profilePubkey } from '@soytec/protocol/profile';
 import { ProfileAvatar } from '@/components/creator-link';
 import { useNostr } from '@/components/nostr-provider';
 import { NappletCard } from '@/components/napplet-card';
 import { GallerySocialProvider } from '@/components/gallery-social';
 import { Button } from '@/components/ui/button';
-import { OG_VERSION } from '../../../../packages/backend/src/public-model';
+import { OG_VERSION } from '@soytec/service-contracts/public-model';
 
 export const Route = createFileRoute('/p/$pubkey')({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -65,7 +65,7 @@ function CreatorProfile() {
   const data = Route.useLoaderData(),
     cache = useProfiles(),
     search = Route.useSearch();
-  const p = data.profile;
+  const p = { ...data.profile, npub: data.profile.npub as `npub1${string}` };
   if (typeof window !== 'undefined') seedCatalog(data.entries);
   const identity = useNostr();
   const refresh = useProtocolRefresh(p.pubkey, () =>

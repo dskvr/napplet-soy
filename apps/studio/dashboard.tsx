@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, GitBranch, Search, Sparkles, Plus, Play, LoaderCircle } from 'lucide-react';
-import { working, type Project } from './types';
+import { working, type Project } from '@soytec/service-contracts/studio/types';
 
 import { matchesFilter, visibleProjects, type ProjectFilter } from './dashboard-model';
 

@@ -1,6 +1,6 @@
 import { parse, serialize, type DefaultTreeAdapterMap } from 'parse5';
-import { blossomBytes } from '../../../packages/client/src/bytes';
-import { MAX_ARTIFACT_BYTES } from '../../../packages/protocol/src/artifact';
+import { blossomBytes } from '@soytec/runtime/bytes';
+import { MAX_ARTIFACT_BYTES } from '@soytec/protocol/artifact';
 
 type Node = DefaultTreeAdapterMap['node'];
 type Element = DefaultTreeAdapterMap['element'];

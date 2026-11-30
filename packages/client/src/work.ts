@@ -1,6 +1,6 @@
-import type { SignedEvent } from '../../protocol/src';
-import { socialScope, socialView } from '../../protocol/src/social';
-import { validateManifest } from '../../protocol/src/manifest';
+import type { SignedEvent } from '@soytec/protocol';
+import { socialScope, socialView } from '@soytec/protocol/social';
+import { validateManifest } from '@soytec/protocol/manifest';
 import {
   proposalsFromEvents,
   readRepository,
@@ -8,8 +8,8 @@ import {
   tag,
   type Proposal,
   type Repository,
-} from '../../collaboration/src/protocol';
-import { resolveZapEndpoint, zapTotals } from './zaps';
+} from './collaboration';
+import { resolveZapEndpoint, zapTotals } from '@soytec/service-contracts/zaps';
 import type { ProtocolClient } from './nostr';
 import { nip19, type Filter } from 'nostr-tools';
 

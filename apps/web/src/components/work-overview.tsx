@@ -4,7 +4,7 @@ import { useStudio } from './studio-provider';
 import { useNostr } from './nostr-provider';
 import { Button } from './ui/button';
 import { Link } from '@tanstack/react-router';
-import type { StudioState, Project } from '../../../studio/types';
+import type { StudioState, Project } from '@soytec/service-contracts/studio/types';
 import { WorkProposalCard } from './work-proposal-card';
 
 export function WorkOverview({ view }: { view: 'creations' | 'proposals' | 'activity' }) {

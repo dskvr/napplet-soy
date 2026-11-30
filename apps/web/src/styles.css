@@ -1,7 +1,7 @@
 /* Keep generated client bundles out of the subsequent SSR class scan. */
 @import 'tailwindcss' source('./');
 @import 'tw-animate-css';
-@import '../../../packages/runtime/src/appearance.css';
+@import '@soytec/runtime/appearance.css';
 @import './documentation.css';
 @import './soyli.css';
 @import './soybert.css';

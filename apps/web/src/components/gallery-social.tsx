@@ -25,12 +25,12 @@ import {
   deletionTemplate,
   likeTemplate,
   socialScope,
-} from '../../../../packages/protocol/src/social';
-import type { GallerySearch, SignedEvent } from '../../../../packages/protocol/src';
+} from '@soytec/protocol/social';
+import type { GallerySearch, SignedEvent } from '@soytec/protocol';
 import type { GalleryZapData } from '../../../../packages/client/src/gallery-social';
 import { countTarget, likesMetric } from '../../../../packages/client/src/social-counts';
 import { socialCounts } from '@/lib/social-counts';
-import { publicLink, type PublicNapplet } from '../../../../packages/backend/src/public-model';
+import { publicLink, type PublicNapplet } from '@soytec/service-contracts/public-model';
 import { protocolClient } from '@/lib/network';
 import { readLikeState } from '../../../../packages/client/src/social';
 import { useZapTotals, zapTotalsStore } from '@/lib/zap-totals';

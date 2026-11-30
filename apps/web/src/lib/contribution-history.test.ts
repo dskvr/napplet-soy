@@ -5,8 +5,8 @@ import {
   proposalsFromEvents,
   repositoryFromEvent,
   repositoryRef,
-} from '../../../../packages/collaboration/src/protocol';
-import type { SignedEvent } from '../../../../packages/protocol/src';
+} from '../../../../packages/client/src/collaboration';
+import type { SignedEvent } from '@soytec/protocol';
 const owner = new Uint8Array(32).fill(1),
   author = new Uint8Array(32).fill(2);
 const event = (kind: number, time: number, tags: string[][], key = owner) =>

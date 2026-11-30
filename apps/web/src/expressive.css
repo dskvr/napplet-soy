@@ -1,4 +1,4 @@
-@import '../../../packages/runtime/src/action-effects.css';
+@import '@soytec/runtime/action-effects.css';
 
 /* Playful color accents; creator artwork keeps its own colors. */
 .hero .hero-main > .eyebrow {

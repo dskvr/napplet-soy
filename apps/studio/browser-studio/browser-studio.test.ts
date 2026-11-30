@@ -4,12 +4,35 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PrivateKeySigner } from 'applesauce-signers/signers/private-key-signer';
 import { matchFilters, type Filter } from 'nostr-tools';
-import { authorize } from '../../../packages/blossom/src/protocol';
-import { DiagnosticError } from '../../../packages/diagnostics/src';
-import { sourceGit } from '../../../packages/grasp/src/client';
-import { sha256, verifiedEvent, type SignedEvent } from '../../../packages/protocol/src';
-import { validateManifest } from '../../../packages/protocol/src/manifest';
-import { PLAYER_CSP } from '../../../packages/runtime/src';
+import { authorize } from '../../../packages/client/src/blossom';
+import { DiagnosticError } from '@soytec/protocol/diagnostics';
+import { sha256, verifiedEvent, type SignedEvent } from '@soytec/protocol';
+
+async function sourceGit(cwd: string, args: string[]): Promise<string> {
+  const proc = Bun.spawn(['git', '-c', 'core.hooksPath=/dev/null', ...args], {
+    cwd,
+    env: {
+      ...process.env,
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_AUTHOR_NAME: 'Test Creator',
+      GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'Test Creator',
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+    },
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  if (code !== 0) throw new Error(`git ${args.join(' ')} failed (${code}): ${stderr.trim()}`);
+  return stdout.trim();
+}
+import { validateManifest } from '@soytec/protocol/manifest';
+import { PLAYER_CSP } from '@soytec/runtime';
 import { ZERO_OID } from '../browser-git-contract';
 import { BrowserGit } from '../browser-git-engine';
 import { runBrowserAgentLoop } from './agent-loop';

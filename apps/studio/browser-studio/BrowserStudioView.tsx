@@ -1,15 +1,15 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import shim from '@napplet/shim/prelude.global?raw';
-import { diagnose, formatDiagnostic } from '../../../packages/diagnostics/src';
-import { PLAYER_ALLOW, PLAYER_SANDBOX } from '../../../packages/runtime/src';
-import { shellTheme } from '../../../packages/runtime/src/appearance';
-import { declaredConfig } from '../../../packages/runtime/src/config-schema';
+import { NAPPLET_SHIM_PRELUDE as shim } from '@soytec/runtime/shim';
+import { diagnose, formatDiagnostic } from '@soytec/protocol/diagnostics';
+import { PLAYER_ALLOW, PLAYER_SANDBOX } from '@soytec/runtime';
+import { shellTheme } from '@soytec/runtime/appearance';
+import { declaredConfig } from '@soytec/runtime/config-schema';
 import {
   attachNappletHost,
   revocationMessage,
   type HostPrompt,
-} from '../../../packages/runtime/src/host';
-import { nappletPrelude } from '../../../packages/runtime/src/prelude';
+} from '@soytec/runtime/host';
+import { nappletPrelude } from '@soytec/runtime/prelude';
 import type { GitDiff, GitSnapshot, GitView } from '../browser-git-contract';
 import { resolveBrowserStudioSigner, type BrowserStudioAccount } from './account';
 import type { AgentLoopEvent } from './agent-loop';

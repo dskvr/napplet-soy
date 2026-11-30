@@ -1,4 +1,4 @@
-import type { Project, WorkshopEntry } from './types';
+import type { Project, WorkshopEntry } from '@soytec/service-contracts/studio/types';
 
 /** Ordered, bounded references to the already-scrubbed activity/reasoning channel. */
 export function recordWorkshop(project: Project, entry: WorkshopEntry) {

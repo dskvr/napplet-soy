@@ -1,11 +1,11 @@
 import type { Filter } from 'nostr-tools';
-import type { SignedEvent } from '../../protocol/src';
-import { validateManifest } from '../../protocol/src/manifest';
-import { socialScope, socialView, targetManifest } from '../../protocol/src/social';
-import { latestProfile } from '../../protocol/src/profile';
-import type { PublicNapplet } from '../../backend/src/public-model';
+import type { SignedEvent } from '@soytec/protocol';
+import { validateManifest } from '@soytec/protocol/manifest';
+import { socialScope, socialView, targetManifest } from '@soytec/protocol/social';
+import { latestProfile } from '@soytec/protocol/profile';
+import type { PublicNapplet } from '@soytec/service-contracts/public-model';
 import type { ProtocolClient } from './nostr';
-import { resolveZapEndpoint, zapTotals, type ZapEndpoint } from './zaps';
+import { resolveZapEndpoint, zapTotals, type ZapEndpoint } from '@soytec/service-contracts/zaps';
 import type { ZapTotalsStore } from './zap-totals';
 
 const chunks = <T>(items: T[], size: number) =>

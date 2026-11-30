@@ -3,11 +3,11 @@ import {
   blossomOrigin,
   MAX_BLOB_BYTES,
   type BlobDescriptor,
-} from '../../../packages/blossom/src/protocol';
-import { readBounded } from '../../../packages/blossom/src/client';
-import { CLIENT_TIMEOUTS, transferDeadline } from '../../../packages/blossom/src/transfer';
+} from '../../../packages/client/src/blossom';
+import { readBounded } from '../../../packages/client/src/blossom';
+import { CLIENT_TIMEOUTS, transferDeadline } from '../../../packages/client/src/blossom';
 import { ProtocolClient } from '../../../packages/client/src/nostr';
-import { DiagnosticError, diagnose, redactDiagnostic } from '../../../packages/diagnostics/src';
+import { DiagnosticError, diagnose, redactDiagnostic } from '@soytec/protocol/diagnostics';
 import {
   encodeAddress,
   MAX_ARTIFACT_BYTES,
@@ -15,9 +15,9 @@ import {
   sha256,
   verifiedEvent,
   type SignedEvent,
-} from '../../../packages/protocol/src';
-import { validateManifest } from '../../../packages/protocol/src/manifest';
-import { normalizeTopic } from '../../../packages/protocol/src/topics';
+} from '@soytec/protocol';
+import { validateManifest } from '@soytec/protocol/manifest';
+import { normalizeTopic } from '@soytec/protocol/topics';
 import { gitOid, gitUrl, toBase64, ZERO_OID, type GitView } from '../browser-git-contract';
 
 export type BrowserSigner = {

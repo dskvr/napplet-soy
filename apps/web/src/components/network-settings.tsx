@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { network, saveNetwork } from '@/lib/network';
 import { Button } from '@/components/ui/button';
-import { MultiplayerSettings } from '../../../../packages/runtime/src/multiplayer-settings';
+import { MultiplayerSettings } from '@soytec/runtime/components/multiplayer-settings';
 export function NetworkSettings() {
   const [relays, setRelays] = useState(''),
     [blossom, setBlossom] = useState(''),

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { Project } from './types';
+import type { Project } from '@soytec/service-contracts/studio/types';
 import { publishProgress, publicationProgress } from './publication-progress';
 import { PublicationProgressPanel } from './publication-progress-ui';
 

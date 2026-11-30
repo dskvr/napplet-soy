@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
-import type { Project } from './types';
+import type { Project } from '@soytec/service-contracts/studio/types';
 import type { usePublicationSigner } from './publication-ui';
-import { shortPubkey } from '../../packages/protocol/src/profile';
+import { shortPubkey } from '@soytec/protocol/profile';
 
 export function MergePanel({
   project: p,

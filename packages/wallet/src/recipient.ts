@@ -1,6 +1,6 @@
-import { verifiedEvent, type SignedEvent } from '../../protocol/src';
-import { latestProfile } from '../../protocol/src/profile';
-import { hasLightningAddress } from '../../client/src/zaps';
+import { verifiedEvent, type SignedEvent } from '@soytec/protocol';
+import { latestProfile } from '@soytec/protocol/profile';
+import { hasLightningAddress } from '@soytec/service-contracts/zaps';
 import { nutzapRecipient } from './policy';
 
 /** Choose replaceable winners before validation: a newer withdrawal must not

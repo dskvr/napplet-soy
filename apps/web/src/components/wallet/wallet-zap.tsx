@@ -6,7 +6,7 @@ import { useWallet } from './wallet-provider';
 import { TransactionReview } from './transaction-review';
 import { nutzapRecipient } from '../../../../../packages/wallet/src/policy';
 import { zapPayments } from '@/lib/zap-payments';
-import type { ZapInvoice } from '../../../../../packages/client/src/zaps';
+import type { ZapInvoice } from '@soytec/service-contracts/zaps';
 
 function MintChoice({
   mints,

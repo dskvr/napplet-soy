@@ -19,22 +19,12 @@ import { Route as DocsRouteImport } from './routes/docs'
 import { Route as GgRouteImport } from './routes/gg'
 import { Route as ManageRouteImport } from './routes/manage'
 import { Route as NetworkRouteImport } from './routes/network'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SavedRouteImport } from './routes/saved'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StudioRouteImport } from './routes/studio'
 import { Route as StudioConnectRouteImport } from './routes/studio-connect'
 import { Route as CreatorSlugRouteImport } from './routes/$creator.$slug'
-import { Route as DotwellKnownNappletDotjsonRouteImport } from './routes/[.]well-known.napplet[.]json'
 import { Route as APermalinkRouteImport } from './routes/a.$permalink'
-import { Route as ApiAdminRouteImport } from './routes/api.admin'
-import { Route as ApiAdminAccessRouteImport } from './routes/api.admin-access'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
-import { Route as ApiLifecycleHistoryRouteImport } from './routes/api.lifecycle-history'
-import { Route as ApiManifestRouteImport } from './routes/api.manifest'
-import { Route as ApiNamesRouteImport } from './routes/api.names'
-import { Route as ApiProfileOgRouteImport } from './routes/api.profile-og'
-import { Route as ApiPublicationsRouteImport } from './routes/api.publications'
 import { Route as NNaddrRouteImport } from './routes/n.$naddr'
 import { Route as PPubkeyRouteImport } from './routes/p.$pubkey'
 import { Route as ProposalsProposalRouteImport } from './routes/proposals.$proposal'
@@ -44,13 +34,9 @@ import { Route as StudioIdRouteImport } from './routes/studio.$id'
 import { Route as StudioCreateRouteImport } from './routes/studio.create'
 import { Route as CreatorSlugPlayRouteImport } from './routes/$creator.$slug.play'
 import { Route as APermalinkPlayRouteImport } from './routes/a.$permalink.play'
-import { Route as ApiOgIdRouteImport } from './routes/api.og.$id'
-import { Route as ApiPreviewsIdRouteImport } from './routes/api.previews.$id'
 import { Route as NNaddrPlayRouteImport } from './routes/n.$naddr.play'
 import { Route as RSnapshotPlayRouteImport } from './routes/r.$snapshot.play'
 import { Route as RSnapshotSourceRouteImport } from './routes/r.$snapshot.source'
-import { Route as ApiPreviewsIdVideoRouteImport } from './routes/api.previews.$id.video'
-import { Route as CliDownloadVersionFileRouteImport } from './routes/cli.download.$version.$file'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -102,19 +88,9 @@ const NetworkRoute = NetworkRouteImport.update({
   path: '/network',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
-  id: '/robots.txt',
-  path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
   path: '/saved',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudioRoute = StudioRouteImport.update({
@@ -132,55 +108,14 @@ const CreatorSlugRoute = CreatorSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => CreatorRoute,
 } as any)
-const DotwellKnownNappletDotjsonRoute =
-  DotwellKnownNappletDotjsonRouteImport.update({
-    id: '/.well-known/napplet.json',
-    path: '/.well-known/napplet.json',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const APermalinkRoute = APermalinkRouteImport.update({
   id: '/a/$permalink',
   path: '/a/$permalink',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAdminRoute = ApiAdminRouteImport.update({
-  id: '/api/admin',
-  path: '/api/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAdminAccessRoute = ApiAdminAccessRouteImport.update({
-  id: '/api/admin-access',
-  path: '/api/admin-access',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiLifecycleHistoryRoute = ApiLifecycleHistoryRouteImport.update({
-  id: '/api/lifecycle-history',
-  path: '/api/lifecycle-history',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiManifestRoute = ApiManifestRouteImport.update({
-  id: '/api/manifest',
-  path: '/api/manifest',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiNamesRoute = ApiNamesRouteImport.update({
-  id: '/api/names',
-  path: '/api/names',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiProfileOgRoute = ApiProfileOgRouteImport.update({
-  id: '/api/profile-og',
-  path: '/api/profile-og',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicationsRoute = ApiPublicationsRouteImport.update({
-  id: '/api/publications',
-  path: '/api/publications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NNaddrRoute = NNaddrRouteImport.update({
@@ -228,16 +163,6 @@ const APermalinkPlayRoute = APermalinkPlayRouteImport.update({
   path: '/play',
   getParentRoute: () => APermalinkRoute,
 } as any)
-const ApiOgIdRoute = ApiOgIdRouteImport.update({
-  id: '/api/og/$id',
-  path: '/api/og/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPreviewsIdRoute = ApiPreviewsIdRouteImport.update({
-  id: '/api/previews/$id',
-  path: '/api/previews/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const NNaddrPlayRoute = NNaddrPlayRouteImport.update({
   id: '/play',
   path: '/play',
@@ -253,44 +178,24 @@ const RSnapshotSourceRoute = RSnapshotSourceRouteImport.update({
   path: '/source',
   getParentRoute: () => RSnapshotRoute,
 } as any)
-const ApiPreviewsIdVideoRoute = ApiPreviewsIdVideoRouteImport.update({
-  id: '/video',
-  path: '/video',
-  getParentRoute: () => ApiPreviewsIdRoute,
-} as any)
-const CliDownloadVersionFileRoute = CliDownloadVersionFileRouteImport.update({
-  id: '/download/$version/$file',
-  path: '/download/$version/$file',
-  getParentRoute: () => CliRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$creator': typeof CreatorRouteWithChildren
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
-  '/cli': typeof CliRouteWithChildren
+  '/cli': typeof CliRoute
   '/create': typeof CreateRoute
   '/docs': typeof DocsRoute
   '/gg': typeof GgRoute
   '/manage': typeof ManageRoute
   '/network': typeof NetworkRoute
-  '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/studio': typeof StudioRouteWithChildren
   '/studio-connect': typeof StudioConnectRoute
   '/$creator/$slug': typeof CreatorSlugRouteWithChildren
-  '/.well-known/napplet.json': typeof DotwellKnownNappletDotjsonRoute
   '/a/$permalink': typeof APermalinkRouteWithChildren
-  '/api/admin': typeof ApiAdminRoute
-  '/api/admin-access': typeof ApiAdminAccessRoute
   '/api/health': typeof ApiHealthRoute
-  '/api/lifecycle-history': typeof ApiLifecycleHistoryRoute
-  '/api/manifest': typeof ApiManifestRoute
-  '/api/names': typeof ApiNamesRoute
-  '/api/profile-og': typeof ApiProfileOgRoute
-  '/api/publications': typeof ApiPublicationsRoute
   '/n/$naddr': typeof NNaddrRouteWithChildren
   '/p/$pubkey': typeof PPubkeyRoute
   '/proposals/$proposal': typeof ProposalsProposalRoute
@@ -300,40 +205,26 @@ export interface FileRoutesByFullPath {
   '/studio/': typeof StudioIndexRoute
   '/$creator/$slug/play': typeof CreatorSlugPlayRoute
   '/a/$permalink/play': typeof APermalinkPlayRoute
-  '/api/og/$id': typeof ApiOgIdRoute
-  '/api/previews/$id': typeof ApiPreviewsIdRouteWithChildren
   '/n/$naddr/play': typeof NNaddrPlayRoute
   '/r/$snapshot/play': typeof RSnapshotPlayRoute
   '/r/$snapshot/source': typeof RSnapshotSourceRoute
-  '/api/previews/$id/video': typeof ApiPreviewsIdVideoRoute
-  '/cli/download/$version/$file': typeof CliDownloadVersionFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$creator': typeof CreatorRouteWithChildren
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
-  '/cli': typeof CliRouteWithChildren
+  '/cli': typeof CliRoute
   '/create': typeof CreateRoute
   '/docs': typeof DocsRoute
   '/gg': typeof GgRoute
   '/manage': typeof ManageRoute
   '/network': typeof NetworkRoute
-  '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/studio-connect': typeof StudioConnectRoute
   '/$creator/$slug': typeof CreatorSlugRouteWithChildren
-  '/.well-known/napplet.json': typeof DotwellKnownNappletDotjsonRoute
   '/a/$permalink': typeof APermalinkRouteWithChildren
-  '/api/admin': typeof ApiAdminRoute
-  '/api/admin-access': typeof ApiAdminAccessRoute
   '/api/health': typeof ApiHealthRoute
-  '/api/lifecycle-history': typeof ApiLifecycleHistoryRoute
-  '/api/manifest': typeof ApiManifestRoute
-  '/api/names': typeof ApiNamesRoute
-  '/api/profile-og': typeof ApiProfileOgRoute
-  '/api/publications': typeof ApiPublicationsRoute
   '/n/$naddr': typeof NNaddrRouteWithChildren
   '/p/$pubkey': typeof PPubkeyRoute
   '/proposals/$proposal': typeof ProposalsProposalRoute
@@ -343,13 +234,9 @@ export interface FileRoutesByTo {
   '/studio': typeof StudioIndexRoute
   '/$creator/$slug/play': typeof CreatorSlugPlayRoute
   '/a/$permalink/play': typeof APermalinkPlayRoute
-  '/api/og/$id': typeof ApiOgIdRoute
-  '/api/previews/$id': typeof ApiPreviewsIdRouteWithChildren
   '/n/$naddr/play': typeof NNaddrPlayRoute
   '/r/$snapshot/play': typeof RSnapshotPlayRoute
   '/r/$snapshot/source': typeof RSnapshotSourceRoute
-  '/api/previews/$id/video': typeof ApiPreviewsIdVideoRoute
-  '/cli/download/$version/$file': typeof CliDownloadVersionFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -357,28 +244,18 @@ export interface FileRoutesById {
   '/$creator': typeof CreatorRouteWithChildren
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
-  '/cli': typeof CliRouteWithChildren
+  '/cli': typeof CliRoute
   '/create': typeof CreateRoute
   '/docs': typeof DocsRoute
   '/gg': typeof GgRoute
   '/manage': typeof ManageRoute
   '/network': typeof NetworkRoute
-  '/robots.txt': typeof RobotsDottxtRoute
   '/saved': typeof SavedRoute
-  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/studio': typeof StudioRouteWithChildren
   '/studio-connect': typeof StudioConnectRoute
   '/$creator/$slug': typeof CreatorSlugRouteWithChildren
-  '/.well-known/napplet.json': typeof DotwellKnownNappletDotjsonRoute
   '/a/$permalink': typeof APermalinkRouteWithChildren
-  '/api/admin': typeof ApiAdminRoute
-  '/api/admin-access': typeof ApiAdminAccessRoute
   '/api/health': typeof ApiHealthRoute
-  '/api/lifecycle-history': typeof ApiLifecycleHistoryRoute
-  '/api/manifest': typeof ApiManifestRoute
-  '/api/names': typeof ApiNamesRoute
-  '/api/profile-og': typeof ApiProfileOgRoute
-  '/api/publications': typeof ApiPublicationsRoute
   '/n/$naddr': typeof NNaddrRouteWithChildren
   '/p/$pubkey': typeof PPubkeyRoute
   '/proposals/$proposal': typeof ProposalsProposalRoute
@@ -388,13 +265,9 @@ export interface FileRoutesById {
   '/studio/': typeof StudioIndexRoute
   '/$creator/$slug/play': typeof CreatorSlugPlayRoute
   '/a/$permalink/play': typeof APermalinkPlayRoute
-  '/api/og/$id': typeof ApiOgIdRoute
-  '/api/previews/$id': typeof ApiPreviewsIdRouteWithChildren
   '/n/$naddr/play': typeof NNaddrPlayRoute
   '/r/$snapshot/play': typeof RSnapshotPlayRoute
   '/r/$snapshot/source': typeof RSnapshotSourceRoute
-  '/api/previews/$id/video': typeof ApiPreviewsIdVideoRoute
-  '/cli/download/$version/$file': typeof CliDownloadVersionFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -409,22 +282,12 @@ export interface FileRouteTypes {
     | '/gg'
     | '/manage'
     | '/network'
-    | '/robots.txt'
     | '/saved'
-    | '/sitemap.xml'
     | '/studio'
     | '/studio-connect'
     | '/$creator/$slug'
-    | '/.well-known/napplet.json'
     | '/a/$permalink'
-    | '/api/admin'
-    | '/api/admin-access'
     | '/api/health'
-    | '/api/lifecycle-history'
-    | '/api/manifest'
-    | '/api/names'
-    | '/api/profile-og'
-    | '/api/publications'
     | '/n/$naddr'
     | '/p/$pubkey'
     | '/proposals/$proposal'
@@ -434,13 +297,9 @@ export interface FileRouteTypes {
     | '/studio/'
     | '/$creator/$slug/play'
     | '/a/$permalink/play'
-    | '/api/og/$id'
-    | '/api/previews/$id'
     | '/n/$naddr/play'
     | '/r/$snapshot/play'
     | '/r/$snapshot/source'
-    | '/api/previews/$id/video'
-    | '/cli/download/$version/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -453,21 +312,11 @@ export interface FileRouteTypes {
     | '/gg'
     | '/manage'
     | '/network'
-    | '/robots.txt'
     | '/saved'
-    | '/sitemap.xml'
     | '/studio-connect'
     | '/$creator/$slug'
-    | '/.well-known/napplet.json'
     | '/a/$permalink'
-    | '/api/admin'
-    | '/api/admin-access'
     | '/api/health'
-    | '/api/lifecycle-history'
-    | '/api/manifest'
-    | '/api/names'
-    | '/api/profile-og'
-    | '/api/publications'
     | '/n/$naddr'
     | '/p/$pubkey'
     | '/proposals/$proposal'
@@ -477,13 +326,9 @@ export interface FileRouteTypes {
     | '/studio'
     | '/$creator/$slug/play'
     | '/a/$permalink/play'
-    | '/api/og/$id'
-    | '/api/previews/$id'
     | '/n/$naddr/play'
     | '/r/$snapshot/play'
     | '/r/$snapshot/source'
-    | '/api/previews/$id/video'
-    | '/cli/download/$version/$file'
   id:
     | '__root__'
     | '/'
@@ -496,22 +341,12 @@ export interface FileRouteTypes {
     | '/gg'
     | '/manage'
     | '/network'
-    | '/robots.txt'
     | '/saved'
-    | '/sitemap.xml'
     | '/studio'
     | '/studio-connect'
     | '/$creator/$slug'
-    | '/.well-known/napplet.json'
     | '/a/$permalink'
-    | '/api/admin'
-    | '/api/admin-access'
     | '/api/health'
-    | '/api/lifecycle-history'
-    | '/api/manifest'
-    | '/api/names'
-    | '/api/profile-og'
-    | '/api/publications'
     | '/n/$naddr'
     | '/p/$pubkey'
     | '/proposals/$proposal'
@@ -521,13 +356,9 @@ export interface FileRouteTypes {
     | '/studio/'
     | '/$creator/$slug/play'
     | '/a/$permalink/play'
-    | '/api/og/$id'
-    | '/api/previews/$id'
     | '/n/$naddr/play'
     | '/r/$snapshot/play'
     | '/r/$snapshot/source'
-    | '/api/previews/$id/video'
-    | '/cli/download/$version/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -535,33 +366,21 @@ export interface RootRouteChildren {
   CreatorRoute: typeof CreatorRouteWithChildren
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
-  CliRoute: typeof CliRouteWithChildren
+  CliRoute: typeof CliRoute
   CreateRoute: typeof CreateRoute
   DocsRoute: typeof DocsRoute
   GgRoute: typeof GgRoute
   ManageRoute: typeof ManageRoute
   NetworkRoute: typeof NetworkRoute
-  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SavedRoute: typeof SavedRoute
-  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StudioRoute: typeof StudioRouteWithChildren
   StudioConnectRoute: typeof StudioConnectRoute
-  DotwellKnownNappletDotjsonRoute: typeof DotwellKnownNappletDotjsonRoute
   APermalinkRoute: typeof APermalinkRouteWithChildren
-  ApiAdminRoute: typeof ApiAdminRoute
-  ApiAdminAccessRoute: typeof ApiAdminAccessRoute
   ApiHealthRoute: typeof ApiHealthRoute
-  ApiLifecycleHistoryRoute: typeof ApiLifecycleHistoryRoute
-  ApiManifestRoute: typeof ApiManifestRoute
-  ApiNamesRoute: typeof ApiNamesRoute
-  ApiProfileOgRoute: typeof ApiProfileOgRoute
-  ApiPublicationsRoute: typeof ApiPublicationsRoute
   NNaddrRoute: typeof NNaddrRouteWithChildren
   PPubkeyRoute: typeof PPubkeyRoute
   ProposalsProposalRoute: typeof ProposalsProposalRoute
   RSnapshotRoute: typeof RSnapshotRouteWithChildren
-  ApiOgIdRoute: typeof ApiOgIdRoute
-  ApiPreviewsIdRoute: typeof ApiPreviewsIdRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -636,25 +455,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NetworkRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/saved': {
       id: '/saved'
       path: '/saved'
       fullPath: '/saved'
       preLoaderRoute: typeof SavedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/studio': {
@@ -678,13 +483,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CreatorSlugRouteImport
       parentRoute: typeof CreatorRoute
     }
-    '/.well-known/napplet.json': {
-      id: '/.well-known/napplet.json'
-      path: '/.well-known/napplet.json'
-      fullPath: '/.well-known/napplet.json'
-      preLoaderRoute: typeof DotwellKnownNappletDotjsonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/a/$permalink': {
       id: '/a/$permalink'
       path: '/a/$permalink'
@@ -692,60 +490,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof APermalinkRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/admin': {
-      id: '/api/admin'
-      path: '/api/admin'
-      fullPath: '/api/admin'
-      preLoaderRoute: typeof ApiAdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/admin-access': {
-      id: '/api/admin-access'
-      path: '/api/admin-access'
-      fullPath: '/api/admin-access'
-      preLoaderRoute: typeof ApiAdminAccessRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/lifecycle-history': {
-      id: '/api/lifecycle-history'
-      path: '/api/lifecycle-history'
-      fullPath: '/api/lifecycle-history'
-      preLoaderRoute: typeof ApiLifecycleHistoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/manifest': {
-      id: '/api/manifest'
-      path: '/api/manifest'
-      fullPath: '/api/manifest'
-      preLoaderRoute: typeof ApiManifestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/names': {
-      id: '/api/names'
-      path: '/api/names'
-      fullPath: '/api/names'
-      preLoaderRoute: typeof ApiNamesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/profile-og': {
-      id: '/api/profile-og'
-      path: '/api/profile-og'
-      fullPath: '/api/profile-og'
-      preLoaderRoute: typeof ApiProfileOgRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/publications': {
-      id: '/api/publications'
-      path: '/api/publications'
-      fullPath: '/api/publications'
-      preLoaderRoute: typeof ApiPublicationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/n/$naddr': {
@@ -811,20 +560,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof APermalinkPlayRouteImport
       parentRoute: typeof APermalinkRoute
     }
-    '/api/og/$id': {
-      id: '/api/og/$id'
-      path: '/api/og/$id'
-      fullPath: '/api/og/$id'
-      preLoaderRoute: typeof ApiOgIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/previews/$id': {
-      id: '/api/previews/$id'
-      path: '/api/previews/$id'
-      fullPath: '/api/previews/$id'
-      preLoaderRoute: typeof ApiPreviewsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/n/$naddr/play': {
       id: '/n/$naddr/play'
       path: '/play'
@@ -845,20 +580,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/r/$snapshot/source'
       preLoaderRoute: typeof RSnapshotSourceRouteImport
       parentRoute: typeof RSnapshotRoute
-    }
-    '/api/previews/$id/video': {
-      id: '/api/previews/$id/video'
-      path: '/video'
-      fullPath: '/api/previews/$id/video'
-      preLoaderRoute: typeof ApiPreviewsIdVideoRouteImport
-      parentRoute: typeof ApiPreviewsIdRoute
-    }
-    '/cli/download/$version/$file': {
-      id: '/cli/download/$version/$file'
-      path: '/download/$version/$file'
-      fullPath: '/cli/download/$version/$file'
-      preLoaderRoute: typeof CliDownloadVersionFileRouteImport
-      parentRoute: typeof CliRoute
     }
   }
 }
@@ -885,16 +606,6 @@ const CreatorRouteChildren: CreatorRouteChildren = {
 
 const CreatorRouteWithChildren =
   CreatorRoute._addFileChildren(CreatorRouteChildren)
-
-interface CliRouteChildren {
-  CliDownloadVersionFileRoute: typeof CliDownloadVersionFileRoute
-}
-
-const CliRouteChildren: CliRouteChildren = {
-  CliDownloadVersionFileRoute: CliDownloadVersionFileRoute,
-}
-
-const CliRouteWithChildren = CliRoute._addFileChildren(CliRouteChildren)
 
 interface StudioRouteChildren {
   StudioIdRoute: typeof StudioIdRoute
@@ -948,50 +659,26 @@ const RSnapshotRouteWithChildren = RSnapshotRoute._addFileChildren(
   RSnapshotRouteChildren,
 )
 
-interface ApiPreviewsIdRouteChildren {
-  ApiPreviewsIdVideoRoute: typeof ApiPreviewsIdVideoRoute
-}
-
-const ApiPreviewsIdRouteChildren: ApiPreviewsIdRouteChildren = {
-  ApiPreviewsIdVideoRoute: ApiPreviewsIdVideoRoute,
-}
-
-const ApiPreviewsIdRouteWithChildren = ApiPreviewsIdRoute._addFileChildren(
-  ApiPreviewsIdRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CreatorRoute: CreatorRouteWithChildren,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
-  CliRoute: CliRouteWithChildren,
+  CliRoute: CliRoute,
   CreateRoute: CreateRoute,
   DocsRoute: DocsRoute,
   GgRoute: GgRoute,
   ManageRoute: ManageRoute,
   NetworkRoute: NetworkRoute,
-  RobotsDottxtRoute: RobotsDottxtRoute,
   SavedRoute: SavedRoute,
-  SitemapDotxmlRoute: SitemapDotxmlRoute,
   StudioRoute: StudioRouteWithChildren,
   StudioConnectRoute: StudioConnectRoute,
-  DotwellKnownNappletDotjsonRoute: DotwellKnownNappletDotjsonRoute,
   APermalinkRoute: APermalinkRouteWithChildren,
-  ApiAdminRoute: ApiAdminRoute,
-  ApiAdminAccessRoute: ApiAdminAccessRoute,
   ApiHealthRoute: ApiHealthRoute,
-  ApiLifecycleHistoryRoute: ApiLifecycleHistoryRoute,
-  ApiManifestRoute: ApiManifestRoute,
-  ApiNamesRoute: ApiNamesRoute,
-  ApiProfileOgRoute: ApiProfileOgRoute,
-  ApiPublicationsRoute: ApiPublicationsRoute,
   NNaddrRoute: NNaddrRouteWithChildren,
   PPubkeyRoute: PPubkeyRoute,
   ProposalsProposalRoute: ProposalsProposalRoute,
   RSnapshotRoute: RSnapshotRouteWithChildren,
-  ApiOgIdRoute: ApiOgIdRoute,
-  ApiPreviewsIdRoute: ApiPreviewsIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

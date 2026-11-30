@@ -2,7 +2,7 @@ import './browser-git-globals';
 import LightningFS from '@isomorphic-git/lightning-fs';
 import { BrowserGit } from './browser-git-engine';
 import type { GitCommand } from './browser-git-contract';
-import { redactDiagnostic } from '../../packages/diagnostics/src';
+import { redactDiagnostic } from '@soytec/protocol/diagnostics';
 
 let queue: Promise<unknown> = Promise.resolve();
 const databases = new Map<string, LightningFS>();

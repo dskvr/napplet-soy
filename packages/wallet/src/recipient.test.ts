@@ -3,7 +3,7 @@ import { finalizeEvent, getPublicKey } from 'nostr-tools';
 import { bech32 } from '@scure/base';
 import { paymentRecipient } from './recipient';
 import { walletBootstrapRelays } from './network';
-import { resolveZapEndpoint } from '../../client/src/zaps';
+import { resolveZapEndpoint } from '@soytec/service-contracts/zaps';
 
 const key = new Uint8Array(32).fill(7),
   pubkey = getPublicKey(key);

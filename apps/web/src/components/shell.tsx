@@ -1,5 +1,5 @@
 import { WalletButton } from './wallet/wallet-button';
-import { AppearanceControl } from '../../../../packages/runtime/src/appearance-control';
+import { AppearanceControl } from '@soytec/runtime/components/appearance-control';
 import { Link, useLocation } from '@tanstack/react-router';
 import { ArrowUpRight, CircleAlert, CircleHelp, Radio } from 'lucide-react';
 import { type ReactNode } from 'react';
@@ -8,7 +8,7 @@ import { useNostr } from './nostr-provider';
 import { PopoverTrigger } from './ui/popover';
 import { ProfileAvatar } from './creator-link';
 import { useProfile } from '@/lib/profiles';
-import { shortPubkey } from '../../../../packages/protocol/src/profile';
+import { shortPubkey } from '@soytec/protocol/profile';
 import { CreateMenu, HeaderSearch } from './header-discovery';
 import { useRestoreDiscoveryFocus } from './discovery-navigation';
 import { WorkDot } from './work-provider';

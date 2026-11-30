@@ -1,8 +1,8 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, GitMerge, GitPullRequest, Circle, Code2 } from 'lucide-react';
 import { contributionHistory, type ContributionNode } from '../lib/contribution-history';
-import type { SignedEvent } from '../../../../packages/protocol/src';
-import type { Proposal } from '../../../../packages/collaboration/src/protocol';
+import type { SignedEvent } from '@soytec/protocol';
+import type { Proposal } from '../../../../packages/client/src/collaboration';
 import { CreatorLink } from './creator-link';
 import { Button } from './ui/button';
 import './contribution-graph.css';

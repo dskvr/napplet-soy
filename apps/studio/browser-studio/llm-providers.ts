@@ -1,4 +1,4 @@
-import { DiagnosticError, redactDiagnostic } from '../../../packages/diagnostics/src';
+import { DiagnosticError, redactDiagnostic } from '@soytec/protocol/diagnostics';
 
 export type BrowserLlmProviderId = 'openrouter' | 'openai-compatible' | 'gemini' | 'anthropic';
 export type LlmKeyStorageMode = 'memory' | 'localStorage';

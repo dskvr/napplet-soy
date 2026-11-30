@@ -5,11 +5,11 @@ import {
   type IntentRequest,
   intentCatalogId,
   intentContracts,
-} from '../../../../packages/runtime/src/intent-session';
-import { validateManifest } from '../../../../packages/protocol/src/manifest';
-import { missingDomains } from '../../../../packages/runtime/src/capabilities';
-import type { SignedEvent } from '../../../../packages/protocol/src';
-import type { PublicNapplet } from '../../../../packages/backend/src/public-model';
+} from '@soytec/runtime/intent-session';
+import { validateManifest } from '@soytec/protocol/manifest';
+import { missingDomains } from '@soytec/runtime/capabilities';
+import type { SignedEvent } from '@soytec/protocol';
+import type { PublicNapplet } from '@soytec/service-contracts/public-model';
 
 type Choice = {
   availability: IntentAvailability;

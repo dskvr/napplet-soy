@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { discoveryTarget } from '../../../../packages/protocol/src/discovery';
+import { discoveryTarget } from '@soytec/protocol/discovery';
 import { lookupProtocol } from '@/lib/protocol-catalog';
 import { Player } from './player';
-import type { PublicNapplet } from '../../../../packages/backend/src/public-model';
+import type { PublicNapplet } from '@soytec/service-contracts/public-model';
 
 /** Published playback without running project tools, editing the draft or starting inference. */
 export function StudioOriginalPreview({ source }: { source: string }) {

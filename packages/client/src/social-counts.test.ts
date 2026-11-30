@@ -4,8 +4,8 @@ import { RelayPool } from 'applesauce-relay';
 import { createCountService } from 'applesauce-loaders/loaders';
 import { filter, firstValueFrom, type Observable } from 'rxjs';
 import { countTarget, firstCountRelay, likesMetric } from './social-counts';
-import { socialScope } from '../../protocol/src/social';
-import fixtures from '../../backend/data/catalog.json';
+import { socialScope } from '@soytec/protocol/social';
+import fixtures from './fixtures/catalog.json';
 
 const author = new Uint8Array(32);
 author[31] = 1; // Public fixture key only.

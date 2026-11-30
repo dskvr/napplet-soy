@@ -1,15 +1,15 @@
 import type { Filter } from 'nostr-tools';
-import type { SignedEvent, GallerySearch } from '../../../../packages/protocol/src';
-import { validateManifest } from '../../../../packages/protocol/src/manifest';
-import { socialScope, socialView, rootComment } from '../../../../packages/protocol/src/social';
-import { latestProfile, profileView } from '../../../../packages/protocol/src/profile';
+import type { SignedEvent, GallerySearch } from '@soytec/protocol';
+import { validateManifest } from '@soytec/protocol/manifest';
+import { socialScope, socialView, rootComment } from '@soytec/protocol/social';
+import { latestProfile, profileView } from '@soytec/protocol/profile';
 import {
   GallerySocialReader,
   type GalleryZapData,
 } from '../../../../packages/client/src/gallery-social';
 import { protocolClient, network, manifestAllowed, publicEventCacheReady } from './network';
 import { queryCatalog, availableCatalog, featured } from './protocol-catalog';
-import { matchesGallery } from '../../../../packages/protocol/src/topics';
+import { matchesGallery } from '@soytec/protocol/topics';
 import { zapTotalsStore } from './zap-totals';
 import { socialCounts } from './social-counts';
 import { countTarget } from '../../../../packages/client/src/social-counts';

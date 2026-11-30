@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { finalizeEvent, getPublicKey, matchFilters } from 'nostr-tools';
-import fixtures from '../../backend/data/catalog.json';
-import { likeTemplate, deletionTemplate, socialScope } from '../../protocol/src/social';
-import type { SignedEvent } from '../../protocol/src';
+import fixtures from './fixtures/catalog.json';
+import { likeTemplate, deletionTemplate, socialScope } from '@soytec/protocol/social';
+import type { SignedEvent } from '@soytec/protocol';
 import { ProtocolClient } from './nostr';
 import { readLikeState, readAvailableProfile } from './social';
 

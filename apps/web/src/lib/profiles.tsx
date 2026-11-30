@@ -1,5 +1,5 @@
 import { protocolClient, manifestAllowed } from './network';
-import { profileView, latestProfile } from '../../../../packages/protocol/src/profile';
+import { profileView, latestProfile } from '@soytec/protocol/profile';
 import {
   createContext,
   useContext,
@@ -8,7 +8,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import type { ProfileView } from '../../../../packages/protocol/src/profile';
+import type { ProfileView } from '@soytec/protocol/profile';
 
 class ProfileCache {
   profiles = new Map<string, ProfileView>();

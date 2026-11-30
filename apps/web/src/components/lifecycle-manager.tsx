@@ -1,4 +1,4 @@
-import { resolveOutbox } from '../../../../packages/nostr/src/publication-copies';
+import { resolveOutbox } from '@soytec/runtime/nostr/publication-copies';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Check, Download, EyeOff, LoaderCircle, RotateCcw, Settings2, Trash2 } from 'lucide-react';
@@ -16,7 +16,7 @@ import { network } from '@/lib/network';
 import { signForAccount } from '@/lib/community-client';
 import { savedLifecycles, saveLifecycle, retainedLifecycleHistory } from '@/lib/lifecycle';
 import { applyLifecycleEvent } from '@/lib/protocol-catalog';
-import { diagnose } from '../../../../packages/diagnostics/src';
+import { diagnose } from '@soytec/protocol/diagnostics';
 import {
   nappletKey,
   planLifecycle,
@@ -27,9 +27,9 @@ import {
   listingRemoved,
   type LifecycleReceipt,
   type Operation,
-} from '../../../../packages/lifecycle/src';
-import { LifecycleTransport } from '../../../../packages/lifecycle/src/transport';
-import type { SignedEvent } from '../../../../packages/protocol/src';
+} from '../../../../packages/client/src/lifecycle';
+import { LifecycleTransport } from '../../../../packages/client/src/lifecycle-transport';
+import type { SignedEvent } from '@soytec/protocol';
 import './lifecycle-manager.css';
 
 export function LifecycleManager({

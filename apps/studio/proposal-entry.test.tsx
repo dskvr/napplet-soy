@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ProposalEntry } from './proposal-entry';
-import type { Project } from './types';
+import type { Project } from '@soytec/service-contracts/studio/types';
 
 const project: Project = {
   id: '0602a60b-df41-4600-aed5-84bd70529892',

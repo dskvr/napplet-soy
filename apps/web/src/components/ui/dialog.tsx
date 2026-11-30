@@ -1,4 +1,4 @@
-import { presentShellDialog } from '../../../../../packages/runtime/src/shell-ui';
+import { presentShellDialog } from '@soytec/runtime/shell-ui';
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { XIcon } from 'lucide-react';

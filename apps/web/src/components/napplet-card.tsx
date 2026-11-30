@@ -1,5 +1,5 @@
 import { useDiscoveryLink } from './discovery-navigation';
-import { publicPreviewVideo } from '../../../../packages/backend/src/public-model';
+import { publicPreviewVideo } from '@soytec/service-contracts/public-model';
 import { PreviewCover } from './preview-cover';
 import { Link } from '@tanstack/react-router';
 import { Expand, Play, Info } from 'lucide-react';
@@ -9,17 +9,17 @@ import { GalleryCardSocial } from './gallery-social';
 import { CardShare } from './card-share';
 import { SaveButton } from './saved-napplets';
 import { CardJoinRoom } from './playing-now';
-import { shareMedia } from '../../../../packages/client/src/share-note';
+import { shareMedia } from '@soytec/service-contracts/share-note';
 import { CreatorLink } from './creator-link';
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import type { NappletCard as Card } from '../../../../packages/backend/src/catalog';
+import type { NappletCard as Card } from '@soytec/service-contracts/catalog';
 import {
   hasPublicPreview,
   publicDetailPath,
   publicPoster,
   publicLink,
   type PublicNapplet,
-} from '../../../../packages/backend/src/public-model';
+} from '@soytec/service-contracts/public-model';
 export function NappletCard({
   napplet,
   index = 0,

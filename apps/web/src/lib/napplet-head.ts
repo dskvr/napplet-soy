@@ -1,4 +1,4 @@
-import { OG_VERSION, publicDetailPath } from '../../../../packages/backend/src/public-model';
+import { OG_VERSION, publicDetailPath } from '@soytec/service-contracts/public-model';
 
 type Shareable = {
   title: string;

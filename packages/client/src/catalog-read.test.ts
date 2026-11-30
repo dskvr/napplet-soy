@@ -3,8 +3,8 @@ import { PrivateKeySigner } from 'applesauce-signers/signers/private-key-signer'
 import { matchFilters } from 'nostr-tools';
 import { hydrateNapplet, seedCatalog } from '../../../apps/web/src/lib/protocol-catalog';
 import { configureClient, protocolClient, network } from '../../../apps/web/src/lib/network';
-import { publicNapplet } from '../../backend/src/public-model';
-import fixtures from '../../backend/data/catalog.json';
+import { publicNapplet } from '@soytec/service-contracts/public-model';
+import fixtures from './fixtures/catalog.json';
 
 test('legacy app presentation and its fallback profile hydrate in one relay phase', async () => {
   const author = new PrivateKeySigner(),

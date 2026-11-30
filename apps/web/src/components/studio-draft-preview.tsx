@@ -1,37 +1,37 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Expand, Minimize, RotateCcw } from 'lucide-react';
-import shim from '@napplet/shim/prelude.global?raw';
-import { MAX_READ_ARTIFACT_BYTES } from '../../../../packages/protocol/src/artifact';
-import { readBytes } from '../../../../packages/client/src/bytes';
-import { MAX_RESOURCE_BYTES } from '../../../../packages/client/src/resource-limits';
+import { NAPPLET_SHIM_PRELUDE as shim } from '@soytec/runtime/shim';
+import { MAX_READ_ARTIFACT_BYTES } from '@soytec/protocol/artifact';
+import { readBytes } from '@soytec/runtime/bytes';
+import { MAX_RESOURCE_BYTES } from '@soytec/runtime/resource-limits';
 import {
   PLAYER_ALLOW,
   PLAYER_SANDBOX,
   verifiedDocument,
-} from '../../../../packages/runtime/src';
-import { nappletPrelude } from '../../../../packages/runtime/src/prelude';
+} from '@soytec/runtime';
+import { nappletPrelude } from '@soytec/runtime/prelude';
 import {
   attachNappletHost,
   revocationMessage,
   type HostPrompt,
-} from '../../../../packages/runtime/src/host';
-import { declaredConfig } from '../../../../packages/runtime/src/config-schema';
-import type { NappletConfig } from '../../../../packages/runtime/src/config-session';
-import type { ExportFile } from '../../../../packages/runtime/src/filesystem';
-import { fileDownloads } from '../../../../packages/runtime/src/file-downloads';
-import { FilePicker } from '../../../../packages/runtime/src/file-picker';
-import { presentShellDialog } from '../../../../packages/runtime/src/shell-ui';
-import { shellTheme } from '../../../../packages/runtime/src/appearance';
-import { inferenceService } from '../../../../packages/runtime/src/llm-service';
-import { AgentToolsControl } from '../../../../packages/runtime/src/webmcp/control';
-import type { NappletTools } from '../../../../packages/runtime/src/webmcp/session';
-import { SettingsControl } from '../../../../packages/runtime/src/settings-panel';
-import { MediaControls } from '../../../../packages/runtime/src/media-controls';
-import type { NappletMedia } from '../../../../packages/runtime/src/media-session';
+} from '@soytec/runtime/host';
+import { declaredConfig } from '@soytec/runtime/config-schema';
+import type { NappletConfig } from '@soytec/runtime/config-session';
+import type { ExportFile } from '@soytec/runtime/filesystem';
+import { fileDownloads } from '@soytec/runtime/file-downloads';
+import { FilePicker } from '@soytec/runtime/components/file-picker';
+import { presentShellDialog } from '@soytec/runtime/shell-ui';
+import { shellTheme } from '@soytec/runtime/appearance';
+import { inferenceService } from '@soytec/runtime/llm-service';
+import { AgentToolsControl } from '@soytec/runtime/webmcp/control';
+import type { NappletTools } from '@soytec/runtime/webmcp/session';
+import { SettingsControl } from '@soytec/runtime/components/settings-panel';
+import { MediaControls } from '@soytec/runtime/components/media-controls';
+import type { NappletMedia } from '@soytec/runtime/media-session';
 import {
   draftPreviewRevisionSchema,
   type DraftPreviewRevision,
-} from '../../../studio/preview-contract';
+} from '@soytec/service-contracts/studio/preview-contract';
 import type { StudioClient } from '../../../studio/local-client';
 import { browserIdentity } from '@/lib/browser-identity';
 import { cvmWalletPayments } from '@/lib/cvm-wallet-payments';

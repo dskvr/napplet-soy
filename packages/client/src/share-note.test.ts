@@ -6,7 +6,7 @@ import {
   toggleSharePart,
   shareNoteTemplate,
   shareMedia,
-} from './share-note';
+} from '@soytec/service-contracts/share-note';
 
 const source = {
   title: 'Limb racer',

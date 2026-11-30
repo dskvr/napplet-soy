@@ -47,7 +47,7 @@ import {
   type WalletTransaction,
   type SavedOutputs,
 } from './types';
-import { verifySignature } from '../../protocol/src/verify';
+import { verifySignature } from '@soytec/protocol/verify';
 import { WalletError } from './errors';
 
 const now = () => Math.floor(Date.now() / 1000);

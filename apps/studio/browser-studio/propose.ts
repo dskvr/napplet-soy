@@ -2,11 +2,11 @@ import type { EventTemplate } from 'nostr-tools';
 import {
   readRepository,
   type Repository,
-} from '../../../packages/collaboration/src/protocol';
+} from '../../../packages/client/src/collaboration';
 import { ProtocolClient } from '../../../packages/client/src/nostr';
-import { DiagnosticError, redactDiagnostic } from '../../../packages/diagnostics/src';
-import { sha256, SNAPSHOT_KIND, type SignedEvent } from '../../../packages/protocol/src';
-import { validateManifest } from '../../../packages/protocol/src/manifest';
+import { DiagnosticError, redactDiagnostic } from '@soytec/protocol/diagnostics';
+import { sha256, SNAPSHOT_KIND, type SignedEvent } from '@soytec/protocol';
+import { validateManifest } from '@soytec/protocol/manifest';
 import {
   gitOid,
   gitProposalRef,

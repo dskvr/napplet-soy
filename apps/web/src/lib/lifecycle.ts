@@ -3,9 +3,9 @@ import {
   nappletKey,
   parseReceipt,
   type LifecycleReceipt,
-} from '../../../../packages/lifecycle/src';
-import { encodeAddress, eventSchema, type SignedEvent } from '../../../../packages/protocol/src';
-import { validateManifest } from '../../../../packages/protocol/src/manifest';
+} from '../../../../packages/client/src/lifecycle';
+import { encodeAddress, eventSchema, type SignedEvent } from '@soytec/protocol';
+import { validateManifest } from '@soytec/protocol/manifest';
 import { z } from 'zod';
 
 const historySchema = z.object({

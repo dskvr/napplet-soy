@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { signForAccount } from './community-client';
 import { browserIdentity } from './browser-identity';
-import { sha256 } from '../../../../packages/protocol/src';
-import type { ModerationAction } from '../../../../packages/moderation/src/policy';
-import type { AdminState } from '../../../../packages/moderation/src/admin-model';
+import { sha256 } from '@soytec/protocol';
+import type { ModerationAction } from '@soytec/service-contracts/moderation';
+import type { AdminState } from '@soytec/service-contracts/moderation';
 
 export type AdminAccess = 'checking' | 'authorized' | 'denied' | 'error';
 export function useAdminAccess(pubkey: string | null, menuOpen: boolean) {

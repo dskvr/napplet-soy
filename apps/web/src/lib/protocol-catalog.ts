@@ -2,7 +2,7 @@ import type { Filter } from 'nostr-tools';
 import {
   comparePublications,
   publicationKey,
-} from '../../../../packages/protocol/src/publication-order';
+} from '@soytec/protocol/publication-order';
 import {
   decodeAddress,
   verifiedEvent,
@@ -10,44 +10,44 @@ import {
   MAX_READ_ARTIFACT_BYTES,
   type SignedEvent,
   type GallerySearch,
-} from '../../../../packages/protocol/src';
+} from '@soytec/protocol';
 import {
   legacySnapshotAddress,
   manifestFormat,
   validateManifest,
-} from '../../../../packages/protocol/src/manifest';
+} from '@soytec/protocol/manifest';
 import {
   discoveryTarget,
   targetedDiscoveryFilters,
-} from '../../../../packages/protocol/src/discovery';
+} from '@soytec/protocol/discovery';
 import {
   appReferences,
   latestMetadata,
   validatedPreview,
-} from '../../../../packages/protocol/src/preview';
-import { publicNapplet, type PublicNapplet } from '../../../../packages/backend/src/public-model';
+} from '@soytec/protocol/preview';
+import { publicNapplet, type PublicNapplet } from '@soytec/service-contracts/public-model';
 import {
   discoveryFacets,
   matchesGallery,
   topicFacets,
   type DiscoverySearch,
-} from '../../../../packages/protocol/src/topics';
+} from '@soytec/protocol/topics';
 import {
   resolveManifestIcon,
   resolveManifestScreenshots,
-} from '../../../../packages/client/src/manifest-icon';
+} from '@soytec/service-contracts/public-model';
 import { indexedPinnedManifest } from '../../../../packages/client/src/pinned-manifest';
 import {
   snapshotPresentationAddress,
   standalonePresentationKey,
-} from '../../../../packages/protocol/src/presentation-pairs';
+} from '@soytec/protocol/presentation-pairs';
 import {
   latestProfile,
   profilePubkey,
   profileView,
-} from '../../../../packages/protocol/src/profile';
-import { createSourceBrowser } from '../../../../packages/client/src/source';
-import { blossomBytes, downloadBytes, resourceUrl } from '../../../../packages/client/src/bytes';
+} from '@soytec/protocol/profile';
+import { createSourceBrowser } from '@soytec/service-contracts/source';
+import { blossomBytes, downloadBytes, resourceUrl } from '@soytec/runtime/bytes';
 import { protocolClient, network, manifestAllowed, blocked, featuredRules } from './network';
 
 const entries = new Map<string, PublicNapplet>();

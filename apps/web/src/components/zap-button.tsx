@@ -11,8 +11,8 @@ import {
   requestZapInvoice,
   zapTotals,
   type ZapInvoice,
-} from '../../../../packages/client/src/zaps';
-import { commentScope, eventScope } from '../../../../packages/protocol/src/social';
+} from '@soytec/service-contracts/zaps';
+import { commentScope, eventScope } from '@soytec/protocol/social';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { Zap, Check, LoaderCircle } from 'lucide-react';
 import { Button } from './ui/button';
@@ -33,9 +33,9 @@ import { CreatorLink } from './creator-link';
 import { walletBootstrapRelays } from '../../../../packages/wallet/src/network';
 import { zapTotalsStore, useZapTotals } from '@/lib/zap-totals';
 import { zapPayments } from '@/lib/zap-payments';
-import type { SignedEvent } from '../../../../packages/protocol/src';
-import type { SocialScope } from '../../../../packages/protocol/src/social';
-import type { ZapEndpoint } from '../../../../packages/backend/src/zaps';
+import type { SignedEvent } from '@soytec/protocol';
+import type { SocialScope } from '@soytec/protocol/social';
+import type { ZapEndpoint } from '@soytec/service-contracts/zaps';
 import { LightningCode } from './lightning-code';
 const short = (pubkey: string) => `${pubkey.slice(0, 8)}…${pubkey.slice(-4)}`;
 export function ZapButton({
