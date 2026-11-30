@@ -9,7 +9,6 @@ import {
 } from '../browser-build-contract';
 import { browserBuildDelta } from '../browser-build-cache';
 import { BrowserBuildRunner } from '../browser-build-runner';
-import { compileBrowserProject } from '../browser-compiler';
 import { gitPath, toBase64 } from '../browser-git-contract';
 import { browserVirtualSdkFiles } from './virtual-sdk';
 
@@ -175,6 +174,7 @@ export class BrowserStudioCompiler {
 
     let result: BrowserBuildResult;
     if (this.direct || !this.runner) {
+      const { compileBrowserProject } = await import('../browser-compiler');
       result = await compileBrowserProject(job);
     } else {
       const transfer =

@@ -3512,7 +3512,116 @@ input::placeholder, textarea::placeholder { color: var(--muted-foreground); opac
 .studio-shell > #main {min-width:0;min-height:0}
 .site-shell.studio-workspace-shell {height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .studio-workspace-shell > #main {flex:1;display:flex;flex-direction:column;overflow:hidden}
+.studio-workspace-shell > #main > .studio-modes-shell {flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.studio-workspace-shell > #main > .studio-modes-shell > .studio-mode-panel {flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.studio-workspace-shell > #main > .studio-modes-shell > .studio-mode-panel > .studio-surface,
 .studio-workspace-shell > #main > .studio-surface {flex:1;min-height:0}
+
+.studio-modes-shell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.studio-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.45rem var(--shell-gutter);
+  border-block-end: 1px solid var(--subtle-border);
+  background: var(--card);
+  color: var(--foreground);
+}
+.studio-mode-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.studio-mode-tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 40px;
+  padding: 0.45rem 0.85rem;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: 600 0.9rem/1.2 var(--font-body);
+  white-space: nowrap;
+}
+.studio-mode-tab:hover {
+  color: var(--foreground);
+}
+.studio-mode-tab:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+.studio-mode-tab[aria-selected='true'] {
+  color: var(--foreground);
+}
+.studio-mode-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--primary);
+}
+.studio-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.48rem;
+  border: 1px solid var(--subtle-border);
+  border-radius: 999px;
+  font: 500 0.72rem/1.2 var(--font-code);
+  color: var(--muted-foreground);
+}
+.studio-mode-tab[aria-selected='true'] .studio-mode-badge {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.studio-mode-summary {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+.studio-mode-panel {
+  min-width: 0;
+}
+.studio-mode-status {
+  padding: 1.5rem var(--shell-gutter);
+  margin: 0;
+}
+.studio-mode-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+.studio-mode-gate-actions button {
+  min-block-size: 42px;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: 600 0.9rem/1.2 var(--font-body);
+}
+.studio-mode-gate-actions button.studio-mode-secondary {
+  background: var(--card);
+  color: var(--foreground);
+}
+@media (pointer: coarse) {
+  .studio-mode-tab {
+    min-block-size: 44px;
+  }
+}
 
 @media (max-height: 500px) and (min-width: 701px) {
   .site-header {min-height:56px;height:56px;padding-block:6px;gap:12px;flex-wrap:nowrap}
