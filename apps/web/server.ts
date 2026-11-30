@@ -3,6 +3,13 @@ import { resolve, sep } from 'node:path';
 
 process.env.NODE_ENV ??= 'production';
 
+const errorHeaders = {
+  'Content-Type': 'text/plain; charset=utf-8',
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+};
+
 /** Serve a resolved static asset from dist/client, including single-byte ranges for media. */
 function staticFileResponse(request: Request, file: BunFile, cacheControl: string) {
   const size = file.size;
@@ -57,6 +64,7 @@ const { default: app } = (await import(entryPath)) as {
 };
 
 const server = Bun.serve({
+  development: false,
   idleTimeout: 60,
   hostname: process.env.HOST ?? '127.0.0.1',
   port: Number(process.env.PORT ?? 3000),
@@ -66,7 +74,10 @@ const server = Bun.serve({
     try {
       path = decodeURIComponent(url.pathname);
     } catch {
-      return new Response('Invalid path', { status: 400 });
+      return new Response('Invalid path', { status: 400, headers: errorHeaders });
+    }
+    if (path.includes('\0')) {
+      return new Response('Invalid path', { status: 400, headers: errorHeaders });
     }
     const filePath = resolve(staticRoot, `.${path}`);
     if (
@@ -88,6 +99,9 @@ const server = Bun.serve({
     response.headers.set('X-Content-Type-Options', 'nosniff');
     response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     return response;
+  },
+  error() {
+    return new Response('Internal server error', { status: 500, headers: errorHeaders });
   },
 });
 

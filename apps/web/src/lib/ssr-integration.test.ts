@@ -451,3 +451,47 @@ test('CatalogReadClient enforces loopback-only origins and fails closed on contr
     badServer.stop(true);
   }
 });
+
+test('production server.ts rejects NUL-byte and malformed percent-encoded paths with 400 and never leaks debug pages', async () => {
+  const probe = Bun.serve({ hostname: '127.0.0.1', port: 0, fetch: () => new Response() });
+  const port = probe.port!;
+  probe.stop(true);
+
+  const child = Bun.spawn(['bun', resolve(webRoot, 'server.ts')], {
+    cwd: webRoot,
+    env: {
+      ...process.env,
+      HOST: '127.0.0.1',
+      PORT: String(port),
+      SPACE_CATALOG_URL: catalogOrigin,
+    },
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  try {
+    let ready = false;
+    for (let i = 0; i < 40; i++) {
+      try {
+        const res = await fetch(`http://127.0.0.1:${port}/api/health?probe=0`);
+        if (res.ok) {
+          ready = true;
+          break;
+        }
+      } catch {}
+      await Bun.sleep(100);
+    }
+    expect(ready).toBe(true);
+
+    for (const badPath of ['/%00', '/assets/%00foo', '/%ZZ']) {
+      const res = await fetch(`http://127.0.0.1:${port}${badPath}`);
+      expect(res.status).toBe(400);
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+      const text = await res.text();
+      expect(text).toBe('Invalid path');
+      expect(text).not.toContain('__bunfallback');
+    }
+  } finally {
+    child.kill();
+    await child.exited;
+  }
+}, 15_000);
